@@ -1,0 +1,140 @@
+"use client";
+
+import React from "react";
+import { useRouter } from "next/navigation";
+import { ColumnDef } from "@tanstack/react-table";
+import { Incident } from "@/types";
+import { DataTable } from "./data-table";
+import { StatusBadge } from "@/components/shared/status-badge";
+import { ExternalLink, CheckCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+
+interface IncidentsTableProps {
+  incidents: Incident[];
+  isLoading?: boolean;
+}
+
+export function IncidentsTable({ incidents, isLoading = false }: IncidentsTableProps) {
+  const router = useRouter();
+
+  const columns: ColumnDef<Incident>[] = [
+    {
+      accessorKey: "id",
+      header: "Incident ID",
+      cell: ({ row }) => (
+        <span className="cursor-pointer font-mono text-xs font-bold text-black hover:underline">
+          {row.original.id}
+        </span>
+      ),
+    },
+    {
+      accessorKey: "projectName",
+      header: "Project",
+      cell: ({ row }) => (
+        <span className="text-xs font-semibold text-black">{row.original.projectName}</span>
+      ),
+    },
+    {
+      accessorKey: "monitorName",
+      header: "Monitor",
+      cell: ({ row }) => (
+        <span className="text-xs font-normal text-black">{row.original.monitorName}</span>
+      ),
+    },
+    {
+      accessorKey: "cause",
+      header: "Root cause",
+      cell: ({ row }) => (
+        <span
+          className="block max-w-[280px] truncate text-xs font-medium text-black"
+          title={row.original.cause}
+        >
+          {row.original.cause}
+        </span>
+      ),
+    },
+    {
+      accessorKey: "startedAt",
+      header: "Started",
+      cell: ({ row }) => {
+        const d = new Date(row.original.startedAt);
+        return (
+          <span className="text-xs font-normal whitespace-nowrap text-black">
+            {d.toLocaleDateString([], { month: "short", day: "numeric" })}{" "}
+            {d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+          </span>
+        );
+      },
+    },
+    {
+      accessorKey: "duration",
+      header: "Duration",
+      cell: ({ row }) => (
+        <span className="text-xs font-bold text-black">{row.original.duration}</span>
+      ),
+    },
+    {
+      accessorKey: "status",
+      header: "Status",
+      cell: ({ row }) => <StatusBadge status={row.original.status} variant="pill" />,
+    },
+    {
+      id: "actions",
+      header: "",
+      cell: ({ row }) => {
+        const inc = row.original;
+        return (
+          <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
+            {inc.status === "open" ? (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => toast.success(`Incident ${inc.id} marked resolved`)}
+                className="h-7 gap-1 border-[#dde5dd] px-2 text-[11px] font-semibold text-black hover:bg-[#edf4ed]"
+              >
+                <CheckCircle className="size-3 text-[#16a34a]" />
+                Resolve
+              </Button>
+            ) : (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => router.push(`/dashboard/incidents/${inc.id}`)}
+                className="size-7 p-0 text-black hover:bg-[#edf4ed]"
+                aria-label="View"
+              >
+                <ExternalLink className="size-3.5" />
+              </Button>
+            )}
+          </div>
+        );
+      },
+    },
+  ];
+
+  const filters = [
+    {
+      key: "status",
+      label: "Status",
+      options: [
+        { label: "Open", value: "open" },
+        { label: "Resolved", value: "resolved" },
+      ],
+    },
+  ];
+
+  return (
+    <DataTable
+      columns={columns}
+      data={incidents}
+      searchKey="cause"
+      searchPlaceholder="Search incidents by cause..."
+      filters={filters}
+      isLoading={isLoading}
+      onRowClick={(inc) => router.push(`/dashboard/incidents/${inc.id}`)}
+      emptyTitle="No incidents logged"
+      emptyDescription="All services and probes are operating without disruptions."
+    />
+  );
+}

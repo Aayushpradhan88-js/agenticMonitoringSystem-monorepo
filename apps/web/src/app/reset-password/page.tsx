@@ -1,0 +1,117 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Activity, AlertCircle } from "lucide-react";
+import { toast } from "sonner";
+
+const resetSchema = z
+  .object({
+    password: z.string().min(6, "Password must be at least 6 characters"),
+    confirmPassword: z.string().min(6, "Confirm password is required"),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
+  });
+
+type ResetValues = z.infer<typeof resetSchema>;
+
+export default function ResetPasswordPage() {
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<ResetValues>({
+    resolver: zodResolver(resetSchema),
+  });
+
+  const onSubmit = async () => {
+    setLoading(true);
+    await new Promise((r) => setTimeout(r, 600));
+    setLoading(false);
+    toast.success("Password reset successfully. Please log in.");
+    router.push("/login");
+  };
+
+  return (
+    <div className="bg-background flex min-h-screen flex-col items-center justify-center p-4">
+      <Link href="/" className="mb-6 flex items-center gap-2">
+        <div className="flex size-8 items-center justify-center rounded-md bg-[#16a34a] text-white">
+          <Activity className="size-5" />
+        </div>
+        <span className="text-xl font-black tracking-tight text-black">DP Monitor</span>
+      </Link>
+
+      <div className="w-full max-w-sm space-y-5 rounded-md border border-[#dde5dd] bg-white p-6">
+        <div className="space-y-1 text-center">
+          <h1 className="text-lg font-bold tracking-tight text-black">Set new password</h1>
+          <p className="text-xs font-normal text-black">
+            Enter and confirm your new secure password.
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <div className="space-y-1.5">
+            <label className="text-xs font-bold text-black">New password</label>
+            <Input
+              type="password"
+              placeholder="••••••••"
+              {...register("password")}
+              className={`h-8 rounded-md border-[#dde5dd] text-xs font-medium text-black placeholder:text-black ${
+                errors.password ? "border-l-4 border-l-[#dc2626]" : ""
+              }`}
+            />
+            {errors.password && (
+              <div className="flex items-center gap-1 text-[11px] font-semibold text-black">
+                <AlertCircle className="size-3 text-[#dc2626]" />
+                <span>{errors.password.message}</span>
+              </div>
+            )}
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-bold text-black">Confirm new password</label>
+            <Input
+              type="password"
+              placeholder="••••••••"
+              {...register("confirmPassword")}
+              className={`h-8 rounded-md border-[#dde5dd] text-xs font-medium text-black placeholder:text-black ${
+                errors.confirmPassword ? "border-l-4 border-l-[#dc2626]" : ""
+              }`}
+            />
+            {errors.confirmPassword && (
+              <div className="flex items-center gap-1 text-[11px] font-semibold text-black">
+                <AlertCircle className="size-3 text-[#dc2626]" />
+                <span>{errors.confirmPassword.message}</span>
+              </div>
+            )}
+          </div>
+
+          <Button
+            type="submit"
+            disabled={loading}
+            className="mt-2 h-8 w-full rounded-md bg-[#16a34a] text-xs font-bold text-white hover:bg-[#15803d]"
+          >
+            {loading ? "Updating password..." : "Update password"}
+          </Button>
+        </form>
+
+        <div className="border-t border-[#dde5dd] pt-2 text-center text-xs font-medium text-black">
+          <Link href="/login" className="font-bold underline">
+            Back to login
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}

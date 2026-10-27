@@ -1,0 +1,204 @@
+"use client";
+
+import React from "react";
+import { useRouter } from "next/navigation";
+import { ColumnDef } from "@tanstack/react-table";
+import { Monitor } from "@/types";
+import { DataTable } from "./data-table";
+import { StatusBadge } from "@/components/shared/status-badge";
+import { MoreHorizontal, ExternalLink, Play, Pause, Trash2 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { toast } from "sonner";
+
+interface MonitorsTableProps {
+  monitors: Monitor[];
+  showProjectFilter?: boolean;
+  projectOptions?: { label: string; value: string }[];
+  isLoading?: boolean;
+}
+
+export function MonitorsTable({
+  monitors,
+  showProjectFilter = true,
+  projectOptions = [],
+  isLoading = false,
+}: MonitorsTableProps) {
+  const router = useRouter();
+
+  const columns: ColumnDef<Monitor>[] = [
+    {
+      accessorKey: "name",
+      header: "Monitor name",
+      cell: ({ row }) => {
+        const m = row.original;
+        return (
+          <div className="flex flex-col">
+            <span className="cursor-pointer text-xs font-bold text-black hover:underline">
+              {m.name}
+            </span>
+            <span className="text-[11px] font-normal text-black">
+              {m.method} • Every {m.intervalMinutes}m
+            </span>
+          </div>
+        );
+      },
+    },
+    {
+      accessorKey: "projectName",
+      header: "Project",
+      cell: ({ row }) => (
+        <span className="text-xs font-semibold text-black">{row.original.projectName}</span>
+      ),
+    },
+    {
+      accessorKey: "url",
+      header: "URL Endpoint",
+      cell: ({ row }) => (
+        <span
+          className="block max-w-[220px] truncate font-mono text-[11px] font-normal text-black"
+          title={row.original.url}
+        >
+          {row.original.url}
+        </span>
+      ),
+    },
+    {
+      accessorKey: "status",
+      header: "Status",
+      cell: ({ row }) => <StatusBadge status={row.original.status} variant="pill" />,
+    },
+    {
+      accessorKey: "uptime30d",
+      header: "30d Uptime",
+      cell: ({ row }) => {
+        const val = row.original.uptime30d;
+        return (
+          <span
+            className={`text-xs font-bold ${
+              val >= 99.5 ? "text-[#16a34a]" : val >= 95 ? "text-[#d97706]" : "text-[#dc2626]"
+            }`}
+          >
+            {val.toFixed(2)}%
+          </span>
+        );
+      },
+    },
+    {
+      accessorKey: "avgResponseTime",
+      header: "Avg response",
+      cell: ({ row }) => (
+        <span className="text-xs font-semibold text-black">{row.original.avgResponseTime} ms</span>
+      ),
+    },
+    {
+      accessorKey: "lastCheckedAt",
+      header: "Last check",
+      cell: ({ row }) => {
+        const d = new Date(row.original.lastCheckedAt);
+        return (
+          <span className="text-xs font-normal whitespace-nowrap text-black">
+            {d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+          </span>
+        );
+      },
+    },
+    {
+      id: "actions",
+      header: "",
+      cell: ({ row }) => {
+        const m = row.original;
+        return (
+          <div onClick={(e) => e.stopPropagation()}>
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                className="flex size-7 cursor-pointer items-center justify-center rounded-md text-black hover:bg-[#edf4ed]"
+                aria-label="Actions"
+              >
+                <MoreHorizontal className="size-4" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="end"
+                className="w-36 rounded-md border border-[#dde5dd] bg-white p-1 text-xs shadow-none"
+              >
+                <DropdownMenuItem
+                  onClick={() => router.push(`/dashboard/monitors/${m.id}`)}
+                  className="cursor-pointer text-xs font-semibold text-black hover:bg-[#edf4ed]"
+                >
+                  <ExternalLink className="mr-2 size-3.5" />
+                  View details
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() =>
+                    toast.success(m.status === "paused" ? `Resumed ${m.name}` : `Paused ${m.name}`)
+                  }
+                  className="cursor-pointer text-xs font-semibold text-black hover:bg-[#edf4ed]"
+                >
+                  {m.status === "paused" ? (
+                    <>
+                      <Play className="mr-2 size-3.5 text-[#16a34a]" />
+                      Resume check
+                    </>
+                  ) : (
+                    <>
+                      <Pause className="mr-2 size-3.5 text-black" />
+                      Pause check
+                    </>
+                  )}
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() => toast.error(`Deleted monitor ${m.name}`)}
+                  className="cursor-pointer text-xs font-semibold text-[#dc2626] hover:bg-[#fee2e2]"
+                >
+                  <Trash2 className="mr-2 size-3.5" />
+                  Delete
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        );
+      },
+    },
+  ];
+
+  const filters = [
+    {
+      key: "status",
+      label: "Status",
+      options: [
+        { label: "Up", value: "up" },
+        { label: "Slow", value: "slow" },
+        { label: "Down", value: "down" },
+        { label: "Paused", value: "paused" },
+      ],
+    },
+  ];
+
+  if (showProjectFilter && projectOptions.length > 0) {
+    filters.unshift({
+      key: "projectName",
+      label: "Project",
+      options: projectOptions,
+    });
+  }
+
+  return (
+    <DataTable
+      columns={columns}
+      data={monitors}
+      searchKey="name"
+      searchPlaceholder="Filter monitors by name..."
+      filters={filters}
+      isLoading={isLoading}
+      onRowClick={(m) => router.push(`/dashboard/monitors/${m.id}`)}
+      emptyTitle="No monitors configured"
+      emptyDescription="Create a monitor to start tracking uptime and latency."
+      emptyActionLabel="New monitor"
+      onEmptyAction={() => router.push("/dashboard/monitors/new")}
+    />
+  );
+}
