@@ -14,7 +14,20 @@
     "lint": "bun run --filter web lint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "prepare": "husky"
+    "prepare": "husky",
+    "dev:db": "docker compose up -d postgres mailpit",
+    "dev:api": "cd services/core && air",
+    "dev:worker": "cd services/core && go run ./cmd/worker",
+    "db:migrate": "goose up",
+    "db:status": "goose status",
+    "db:down": "goose down",
+    "db:new": "goose -s create",
+    "db:generate": "docker run --rm -v ./services/core:/src -w /src sqlc/sqlc generate",
+    "core:build": "cd services/core && go build ./...",
+    "core:test": "cd services/core && go test ./...",
+    "core:vet": "cd services/core && go vet ./...",
+    "stack:up": "docker compose --profile app up -d --build",
+    "stack:down": "docker compose --profile app down"
   },
   "devDependencies": {
     "@types/bun": "latest",

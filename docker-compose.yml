@@ -1,0 +1,69 @@
+# Local dev:   docker compose up -d                 → postgres + mailpit only
+# Full stack:  docker compose --profile app up -d   → also migrate, api, worker
+name: dp-24x7
+
+services:
+  postgres:
+    image: timescale/timescaledb:latest-pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-dp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dp_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-dp}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "8025:8025" # web inbox
+      - "1025:1025" # SMTP
+
+  migrate:
+    profiles: [app]
+    build: ./services/core
+    entrypoint: ["/app/migrate"]
+    environment: &core-env
+      APP_ENV: ${APP_ENV:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      DATABASE_URL: postgres://${POSTGRES_USER:-dp}:${POSTGRES_PASSWORD:-dp_dev_password}@postgres:5432/${POSTGRES_DB:-dp}?sslmode=disable
+      SESSION_SECRET: ${SESSION_SECRET:-dev-only-session-secret-change-me}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    profiles: [app]
+    build: ./services/core
+    entrypoint: ["/app/api"]
+    restart: unless-stopped
+    environment: *core-env
+    ports:
+      - "${API_PORT:-8080}:8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  worker:
+    profiles: [app]
+    build: ./services/core
+    entrypoint: ["/app/worker"]
+    restart: unless-stopped
+    environment: *core-env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:

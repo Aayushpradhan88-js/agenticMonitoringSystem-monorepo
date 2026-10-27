@@ -1,0 +1,18 @@
+# Hot reload for local development: `air` from services/core rebuilds and restarts the API on save.
+root = "."
+tmp_dir = "tmp"
+
+[build]
+  cmd = "go build -o ./tmp/api.exe ./cmd/api"
+  entrypoint = ["./tmp/api.exe"]
+  include_ext = ["go", "sql"]
+  exclude_dir = ["tmp", "bin"]
+  delay = 500
+  kill_delay = "2s"
+  send_interrupt = true
+
+[log]
+  time = true
+
+[misc]
+  clean_on_exit = true

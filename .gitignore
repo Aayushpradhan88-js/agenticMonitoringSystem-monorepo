@@ -65,3 +65,10 @@ Desktop.ini
 *.swp
 *.swo
 *~
+
+# Go backend (services/core)
+services/core/bin/
+services/core/tmp/
+*.exe
+*.test
+coverage.out
