@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/select";
 import { Plus, Trash2, ArrowLeft, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
+import { api, errorMessage } from "@/lib/api/browser";
 import Link from "next/link";
 
 const monitorSchema = z.object({
@@ -39,7 +40,9 @@ const monitorSchema = z.object({
   alertRuleId: z.string().optional(),
 });
 
-type MonitorFormValues = z.infer<typeof monitorSchema>;
+// z.coerce fields accept any input and output numbers, so the form needs both types.
+type MonitorFormInput = z.input<typeof monitorSchema>;
+type MonitorFormValues = z.output<typeof monitorSchema>;
 
 interface MonitorFormProps {
   initialData?: Monitor | null;
@@ -64,7 +67,7 @@ export function MonitorForm({
     setValue,
     watch,
     formState: { errors },
-  } = useForm<MonitorFormValues>({
+  } = useForm<MonitorFormInput, unknown, MonitorFormValues>({
     resolver: zodResolver(monitorSchema),
     defaultValues: {
       name: initialData?.name || "",
@@ -92,15 +95,29 @@ export function MonitorForm({
 
   const onSubmit = async (values: MonitorFormValues) => {
     setIsSubmitting(true);
-    // Simulate save
-    await new Promise((resolve) => setTimeout(resolve, 600));
-    setIsSubmitting(false);
-    toast.success(
-      isEditing
-        ? `Monitor '${values.name}' updated successfully`
-        : `Monitor '${values.name}' created and queued for first probe`,
-    );
-    router.push("/dashboard/monitors");
+    const body = {
+      ...values,
+      keyword: values.keyword?.trim() || undefined,
+      headers: values.headers.filter((h) => h.key.trim() !== ""),
+    };
+    try {
+      if (isEditing && initialData) {
+        await api("PATCH", `/monitors/${initialData.id}`, body);
+      } else {
+        await api("POST", "/monitors", body);
+      }
+      toast.success(
+        isEditing
+          ? `Monitor '${values.name}' updated successfully`
+          : `Monitor '${values.name}' created and queued for first probe`,
+      );
+      router.push("/dashboard/monitors");
+      router.refresh();
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (

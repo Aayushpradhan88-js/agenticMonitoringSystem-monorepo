@@ -1,0 +1,38 @@
+# One domain for everything, so the dashboard and API share an origin
+# (session cookies just work, no CORS in production).
+#   /api/*  /otlp/*  /hb/*  /healthz  /readyz  → Go API
+#   everything else                             → Next.js dashboard
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	# OTLP batches from SDKs can be large; reject anything unreasonable.
+	request_body {
+		max_size 20MB
+	}
+
+	@api path /api/* /otlp/* /hb/* /healthz /readyz
+	handle @api {
+		reverse_proxy api:8080
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

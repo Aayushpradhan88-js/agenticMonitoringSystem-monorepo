@@ -9,11 +9,12 @@ export default async function PerformancePage({
 }) {
   const resolved = await searchParams;
   const selectedProject = resolved?.project || "all";
+  const range = resolved?.range || "24h";
 
   const [slowRoutes, slowQueries, timeSeries] = await Promise.all([
-    getSlowRoutes({ projectId: selectedProject }),
-    getSlowQueries({ projectId: selectedProject }),
-    getPerformanceTimeSeries({ projectId: selectedProject }),
+    getSlowRoutes({ projectId: selectedProject, timeRange: range }),
+    getSlowQueries({ projectId: selectedProject, timeRange: range }),
+    getPerformanceTimeSeries({ projectId: selectedProject, timeRange: range }),
   ]);
 
   return (

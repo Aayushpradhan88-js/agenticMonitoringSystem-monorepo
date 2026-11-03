@@ -31,12 +31,23 @@ import { DashboardSidebar } from "./dashboard-sidebar";
 import { useDashboardParams } from "@/hooks/use-dashboard-params";
 import { Project } from "@/types";
 import { toast } from "sonner";
+import { api, errorMessage } from "@/lib/api/browser";
 
 interface DashboardTopbarProps {
   projects: Project[];
+  user: { name: string; email: string };
 }
 
-export function DashboardTopbar({ projects }: DashboardTopbarProps) {
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]!.toUpperCase())
+    .join("");
+}
+
+export function DashboardTopbar({ projects, user }: DashboardTopbarProps) {
   const router = useRouter();
   const { selectedProject, selectedRange, setParams } = useDashboardParams();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -44,8 +55,18 @@ export function DashboardTopbar({ projects }: DashboardTopbarProps) {
 
   const handleRefresh = () => {
     setIsRefreshing(true);
-    toast.success("Metrics and checks refreshed");
+    router.refresh();
     setTimeout(() => setIsRefreshing(false), 800);
+  };
+
+  const handleLogout = async () => {
+    try {
+      await api("POST", "/auth/logout");
+      router.push("/login");
+      router.refresh();
+    } catch (err) {
+      toast.error(errorMessage(err));
+    }
   };
 
   return (
@@ -137,7 +158,7 @@ export function DashboardTopbar({ projects }: DashboardTopbarProps) {
           <RotateCw
             className={`size-3.5 text-black ${isRefreshing ? "animate-spin text-[#16a34a]" : ""}`}
           />
-          <span className="hidden sm:inline">Updated just now</span>
+          <span className="hidden sm:inline">Refresh</span>
         </Button>
 
         {/* User avatar dropdown */}
@@ -146,15 +167,15 @@ export function DashboardTopbar({ projects }: DashboardTopbarProps) {
             className="flex size-8 cursor-pointer items-center justify-center rounded-full bg-[#16a34a] text-xs font-bold text-white hover:opacity-90 focus:outline-none"
             aria-label="User profile menu"
           >
-            AS
+            {initials(user.name)}
           </DropdownMenuTrigger>
           <DropdownMenuContent
             align="end"
             className="w-48 rounded-md border border-[#dde5dd] bg-white p-1 text-xs shadow-none"
           >
             <div className="mb-1 border-b border-[#dde5dd] px-2 py-1.5">
-              <p className="text-xs font-bold text-black">Aayush Sharma</p>
-              <p className="text-[11px] font-normal text-black">aayush@digitalpathshala.org</p>
+              <p className="text-xs font-bold text-black">{user.name}</p>
+              <p className="text-[11px] font-normal text-black">{user.email}</p>
             </div>
             <DropdownMenuItem
               onClick={() => router.push("/dashboard/settings")}
@@ -172,7 +193,7 @@ export function DashboardTopbar({ projects }: DashboardTopbarProps) {
             </DropdownMenuItem>
             <DropdownMenuSeparator className="bg-[#dde5dd]" />
             <DropdownMenuItem
-              onClick={() => router.push("/login")}
+              onClick={handleLogout}
               className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#dc2626] hover:bg-[#fee2e2]"
             >
               <LogOut className="size-3.5" />

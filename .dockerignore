@@ -1,0 +1,12 @@
+# Build context for apps/web/Dockerfile (repo root). services/core has its own.
+**/node_modules
+**/.next
+**/*.tsbuildinfo
+.git
+.husky
+.env
+.env.*
+backups
+services
+apps/web/tests
+*.log

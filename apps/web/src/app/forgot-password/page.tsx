@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Activity, AlertCircle, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
+import { api, errorMessage } from "@/lib/api/browser";
 
 const forgotSchema = z.object({
   email: z.string().email("Enter a valid email address"),
@@ -30,10 +31,15 @@ export default function ForgotPasswordPage() {
 
   const onSubmit = async (values: ForgotValues) => {
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 600));
-    setLoading(false);
-    setSent(true);
-    toast.success(`Password reset link sent to ${values.email}`);
+    try {
+      await api("POST", "/auth/forgot-password", values);
+      setSent(true);
+      toast.success(`If ${values.email} has an account, a reset link is on its way`);
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

@@ -16,12 +16,13 @@ export default async function DashboardPage({
 }) {
   const resolvedParams = await searchParams;
   const selectedProject = resolvedParams?.project || "all";
+  const range = resolvedParams?.range || "24h";
 
   const [projects, monitors, incidents, timeSeries, emptySeries, stats] = await Promise.all([
     getProjects(),
     getMonitors({ projectId: selectedProject }),
     getIncidents({ projectId: selectedProject }),
-    getPerformanceTimeSeries({ projectId: selectedProject }),
+    getPerformanceTimeSeries({ projectId: selectedProject, timeRange: range }),
     getEmptyTimeSeries(),
     getOverviewStats(selectedProject),
   ]);

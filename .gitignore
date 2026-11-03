@@ -72,3 +72,6 @@ services/core/tmp/
 *.exe
 *.test
 coverage.out
+
+# Production database backups (docker-compose.prod.yml)
+backups/

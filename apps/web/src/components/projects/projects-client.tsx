@@ -26,6 +26,7 @@ import {
 import { Plus, Activity, AlertTriangle } from "lucide-react";
 import { ColumnDef } from "@tanstack/react-table";
 import { toast } from "sonner";
+import { api, errorMessage } from "@/lib/api/browser";
 
 interface ProjectsClientProps {
   initialProjects: Project[];
@@ -33,40 +34,28 @@ interface ProjectsClientProps {
 
 export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
   const router = useRouter();
-  const [projects, setProjects] = useState<Project[]>(initialProjects);
+  const projects = initialProjects;
   const [dialogOpen, setDialogOpen] = useState(false);
   const [name, setName] = useState("");
   const [environment, setEnvironment] = useState<ProjectEnvironment>("production");
   const [description, setDescription] = useState("");
 
-  const handleCreateProject = (e: React.FormEvent) => {
+  const handleCreateProject = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name) {
       toast.error("Project name is required");
       return;
     }
-
-    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-    const newProject: Project = {
-      id: `proj_${Date.now()}`,
-      orgId: "org_dp_01",
-      name,
-      slug,
-      environment,
-      description: description || "Client infrastructure application",
-      apiKey: `dpm_live_${Math.random().toString(36).substring(2, 18)}`,
-      monitorsCount: 0,
-      openIncidentsCount: 0,
-      status: "healthy",
-      lastEventAt: new Date().toISOString(),
-      createdAt: new Date().toISOString(),
-    };
-
-    setProjects((prev) => [newProject, ...prev]);
-    setDialogOpen(false);
-    setName("");
-    setDescription("");
-    toast.success(`Project '${name}' created`);
+    try {
+      const created = await api<Project>("POST", "/projects", { name, environment, description });
+      setDialogOpen(false);
+      setName("");
+      setDescription("");
+      toast.success(`Project '${name}' created. Generate an API key on its page to send data.`);
+      router.push(`/dashboard/projects/${created.slug}`);
+    } catch (err) {
+      toast.error(errorMessage(err));
+    }
   };
 
   const columns: ColumnDef<Project>[] = [
@@ -127,6 +116,9 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
       accessorKey: "lastEventAt",
       header: "Last event",
       cell: ({ row }) => {
+        if (!row.original.lastEventAt) {
+          return <span className="text-xs font-normal text-black">No events yet</span>;
+        }
         const d = new Date(row.original.lastEventAt);
         return (
           <span className="text-xs font-normal whitespace-nowrap text-black">

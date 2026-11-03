@@ -18,6 +18,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Pause, Play, Edit2, Trash2, ArrowLeft, ShieldCheck, Clock, Activity } from "lucide-react";
 import { ColumnDef } from "@tanstack/react-table";
 import { toast } from "sonner";
+import { api, errorMessage } from "@/lib/api/browser";
 
 interface MonitorDetailClientProps {
   monitor: Monitor;
@@ -36,16 +37,28 @@ export function MonitorDetailClient({
   const [isPaused, setIsPaused] = useState(monitor.status === "paused");
   const [deleteOpen, setDeleteOpen] = useState(false);
 
-  const handleTogglePause = () => {
-    setIsPaused(!isPaused);
-    toast.success(
-      isPaused ? `Resumed probes for ${monitor.name}` : `Paused probes for ${monitor.name}`,
-    );
+  const handleTogglePause = async () => {
+    try {
+      await api("POST", `/monitors/${monitor.id}/${isPaused ? "resume" : "pause"}`);
+      setIsPaused(!isPaused);
+      toast.success(
+        isPaused ? `Resumed probes for ${monitor.name}` : `Paused probes for ${monitor.name}`,
+      );
+      router.refresh();
+    } catch (err) {
+      toast.error(errorMessage(err));
+    }
   };
 
-  const handleDelete = () => {
-    toast.error(`Monitor ${monitor.name} deleted`);
-    router.push("/dashboard/monitors");
+  const handleDelete = async () => {
+    try {
+      await api("DELETE", `/monitors/${monitor.id}`);
+      toast.success(`Monitor ${monitor.name} deleted`);
+      router.push("/dashboard/monitors");
+      router.refresh();
+    } catch (err) {
+      toast.error(errorMessage(err));
+    }
   };
 
   const checkColumns: ColumnDef<Check>[] = [

@@ -10,10 +10,11 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Activity, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
+import { api, errorMessage } from "@/lib/api/browser";
 
 const loginSchema = z.object({
   email: z.string().email("Enter a valid email address"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
+  password: z.string().min(1, "Password is required"),
 });
 
 type LoginValues = z.infer<typeof loginSchema>;
@@ -32,10 +33,15 @@ export default function LoginPage() {
 
   const onSubmit = async (values: LoginValues) => {
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 600));
-    setLoading(false);
-    toast.success(`Logged in successfully as ${values.email}`);
-    router.push("/dashboard");
+    try {
+      await api("POST", "/auth/login", values);
+      router.push("/dashboard");
+      router.refresh();
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

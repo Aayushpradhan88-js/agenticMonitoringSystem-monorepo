@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/select";
 import { ArrowLeft, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
+import { api, errorMessage } from "@/lib/api/browser";
 import Link from "next/link";
 
 const ruleSchema = z.object({
@@ -26,7 +27,7 @@ const ruleSchema = z.object({
   operator: z.enum([">", ">=", "<", "=="]),
   threshold: z.number().min(0, "Threshold must be non-negative"),
   unit: z.string().min(1, "Unit required"),
-  durationMinutes: z.number().min(1, "Duration must be at least 1 min"),
+  durationMinutes: z.number().min(0, "Duration cannot be negative"),
   cooldownMinutes: z.number().min(1, "Cooldown must be at least 1 min"),
   channels: z.array(z.string()).min(1, "Select at least one notification channel"),
   enabled: z.boolean(),
@@ -87,8 +88,8 @@ export function AlertRuleForm({ projects, channels }: AlertRuleFormProps) {
       setValue("unit", "ms");
     } else if (metric === "error_spike") {
       setValue("operator", ">");
-      setValue("threshold", 5);
-      setValue("unit", "%");
+      setValue("threshold", 10);
+      setValue("unit", "errors");
     } else if (metric === "ssl_expiry") {
       setValue("operator", "<");
       setValue("threshold", 14);
@@ -108,10 +109,16 @@ export function AlertRuleForm({ projects, channels }: AlertRuleFormProps) {
 
   const onSubmit = async (values: RuleFormValues) => {
     setIsSubmitting(true);
-    await new Promise((resolve) => setTimeout(resolve, 600));
-    setIsSubmitting(false);
-    toast.success(`Alert rule '${values.name}' created and activated`);
-    router.push("/dashboard/alert-rules");
+    try {
+      await api("POST", "/alert-rules", { ...values, channels: values.channels.filter(Boolean) });
+      toast.success(`Alert rule '${values.name}' created`);
+      router.push("/dashboard/alert-rules");
+      router.refresh();
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (

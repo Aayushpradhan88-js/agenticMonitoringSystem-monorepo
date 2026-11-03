@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Incident, Check } from "@/types";
 import { PageHeader } from "@/components/shared/page-header";
@@ -11,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, CheckCircle, Clock, AlertTriangle, FolderKanban, Activity } from "lucide-react";
 import { ColumnDef } from "@tanstack/react-table";
 import { toast } from "sonner";
+import { api, errorMessage } from "@/lib/api/browser";
 
 interface IncidentDetailClientProps {
   incident: Incident;
@@ -18,11 +20,18 @@ interface IncidentDetailClientProps {
 }
 
 export function IncidentDetailClient({ incident, failedChecks }: IncidentDetailClientProps) {
+  const router = useRouter();
   const [status, setStatus] = useState(incident.status);
 
-  const handleResolve = () => {
-    setStatus("resolved");
-    toast.success(`Incident ${incident.id} marked as resolved`);
+  const handleResolve = async () => {
+    try {
+      await api("POST", `/incidents/${incident.id}/resolve`);
+      setStatus("resolved");
+      toast.success("Incident marked as resolved");
+      router.refresh();
+    } catch (err) {
+      toast.error(errorMessage(err));
+    }
   };
 
   const checkColumns: ColumnDef<Check>[] = [

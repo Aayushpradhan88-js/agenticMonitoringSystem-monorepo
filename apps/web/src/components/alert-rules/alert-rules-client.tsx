@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { AlertRule, Channel, AlertLog } from "@/types";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -24,9 +25,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Plus, Mail, Send } from "lucide-react";
+import { Plus, Mail, Send, Hash, Webhook } from "lucide-react";
 import { ColumnDef } from "@tanstack/react-table";
 import { toast } from "sonner";
+import { api, errorMessage } from "@/lib/api/browser";
 
 interface AlertRulesClientProps {
   initialRules: AlertRule[];
@@ -35,48 +37,61 @@ interface AlertRulesClientProps {
 }
 
 export function AlertRulesClient({ initialRules, initialChannels, logs }: AlertRulesClientProps) {
-  const [rules, setRules] = useState(initialRules);
-  const [channels, setChannels] = useState(initialChannels);
+  const router = useRouter();
+  const rules = initialRules;
+  const channels = initialChannels;
   const [channelDialogOpen, setChannelDialogOpen] = useState(false);
   const [channelName, setChannelName] = useState("");
-  const [channelType, setChannelType] = useState<"email" | "telegram">("email");
+  const [channelType, setChannelType] = useState<Channel["type"]>("email");
   const [channelDestination, setChannelDestination] = useState("");
+  const [channelSecret, setChannelSecret] = useState("");
+  const [testingId, setTestingId] = useState<string | null>(null);
 
-  const toggleRuleEnabled = (ruleId: string) => {
-    setRules((prev) =>
-      prev.map((r) => {
-        if (r.id === ruleId) {
-          const next = !r.enabled;
-          toast.success(`Rule '${r.name}' ${next ? "enabled" : "disabled"}`);
-          return { ...r, enabled: next };
-        }
-        return r;
-      }),
-    );
+  const toggleRuleEnabled = async (rule: AlertRule) => {
+    try {
+      await api("PATCH", `/alert-rules/${rule.id}`, { enabled: !rule.enabled });
+      toast.success(`Rule '${rule.name}' ${rule.enabled ? "disabled" : "enabled"}`);
+      router.refresh();
+    } catch (err) {
+      toast.error(errorMessage(err));
+    }
   };
 
-  const handleAddChannel = (e: React.FormEvent) => {
+  const handleAddChannel = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!channelName || !channelDestination) {
       toast.error("Please fill in all channel fields");
       return;
     }
+    try {
+      await api("POST", "/channels", {
+        name: channelName,
+        type: channelType,
+        destination: channelDestination,
+        secret: channelType === "webhook" && channelSecret ? channelSecret : undefined,
+      });
+      setChannelDialogOpen(false);
+      setChannelName("");
+      setChannelDestination("");
+      setChannelSecret("");
+      toast.success(`Channel '${channelName}' added. Send a test to verify it.`);
+      router.refresh();
+    } catch (err) {
+      toast.error(errorMessage(err));
+    }
+  };
 
-    const newChan: Channel = {
-      id: `chan_${Date.now()}`,
-      orgId: "org_dp_01",
-      name: channelName,
-      type: channelType,
-      destination: channelDestination,
-      status: "active",
-      createdAt: new Date().toISOString(),
-    };
-
-    setChannels((prev) => [newChan, ...prev]);
-    setChannelDialogOpen(false);
-    setChannelName("");
-    setChannelDestination("");
-    toast.success(`Notification channel '${newChan.name}' registered`);
+  const handleTestChannel = async (channel: Channel) => {
+    setTestingId(channel.id);
+    try {
+      await api("POST", `/channels/${channel.id}/test`);
+      toast.success(`Test message delivered to '${channel.name}'`);
+      router.refresh();
+    } catch (err) {
+      toast.error(`Test failed: ${errorMessage(err)}`);
+    } finally {
+      setTestingId(null);
+    }
   };
 
   const ruleColumns: ColumnDef<AlertRule>[] = [
@@ -134,7 +149,7 @@ export function AlertRulesClient({ initialRules, initialChannels, logs }: AlertR
         return (
           <button
             type="button"
-            onClick={() => toggleRuleEnabled(rule.id)}
+            onClick={() => toggleRuleEnabled(rule)}
             className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus:outline-none ${
               rule.enabled ? "bg-[#16a34a]" : "bg-[#dde5dd]"
             }`}
@@ -159,8 +174,10 @@ export function AlertRulesClient({ initialRules, initialChannels, logs }: AlertR
         <div className="flex items-center gap-2">
           {row.original.type === "email" ? (
             <Mail className="size-3.5 text-black" />
+          ) : row.original.type === "slack" ? (
+            <Hash className="size-3.5 text-[#2563eb]" />
           ) : (
-            <Send className="size-3.5 text-[#2563eb]" />
+            <Webhook className="size-3.5 text-[#2563eb]" />
           )}
           <span className="text-xs font-bold text-black">{row.original.name}</span>
         </div>
@@ -184,6 +201,22 @@ export function AlertRulesClient({ initialRules, initialChannels, logs }: AlertR
       accessorKey: "status",
       header: "Status",
       cell: ({ row }) => <StatusBadge status={row.original.status} variant="pill" />,
+    },
+    {
+      id: "actions",
+      header: "",
+      cell: ({ row }) => (
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={testingId === row.original.id}
+          onClick={() => handleTestChannel(row.original)}
+          className="h-7 gap-1 border-[#dde5dd] px-2 text-[11px] font-semibold text-black hover:bg-[#edf4ed]"
+        >
+          <Send className="size-3" />
+          {testingId === row.original.id ? "Sending..." : "Send test"}
+        </Button>
+      ),
     },
   ];
 
@@ -245,7 +278,7 @@ export function AlertRulesClient({ initialRules, initialChannels, logs }: AlertR
     <div className="space-y-6">
       <PageHeader
         title="Alert Policies & Channels"
-        description="Threshold alerting, team escalation rules, Telegram & email integration."
+        description="Threshold alerting with email, Slack and webhook notifications."
       >
         <Link href="/dashboard/alert-rules/new">
           <Button className="h-8 gap-1.5 rounded-md bg-[#16a34a] px-3 text-xs font-bold text-white hover:bg-[#15803d]">
@@ -309,7 +342,7 @@ export function AlertRulesClient({ initialRules, initialChannels, logs }: AlertR
             searchKey="name"
             searchPlaceholder="Filter channels..."
             emptyTitle="No notification channels"
-            emptyDescription="Add an email address or Telegram bot to receive outage alerts."
+            emptyDescription="Add an email address, Slack webhook or webhook URL to receive outage alerts."
           />
         </TabsContent>
 
@@ -364,8 +397,11 @@ export function AlertRulesClient({ initialRules, initialChannels, logs }: AlertR
                   <SelectItem value="email" className="text-xs font-medium text-black">
                     Email address
                   </SelectItem>
-                  <SelectItem value="telegram" className="text-xs font-medium text-black">
-                    Telegram bot / chat ID
+                  <SelectItem value="slack" className="text-xs font-medium text-black">
+                    Slack incoming webhook
+                  </SelectItem>
+                  <SelectItem value="webhook" className="text-xs font-medium text-black">
+                    Webhook (JSON POST)
                   </SelectItem>
                 </SelectContent>
               </Select>
@@ -375,7 +411,11 @@ export function AlertRulesClient({ initialRules, initialChannels, logs }: AlertR
               <label className="text-xs font-bold text-black">Destination</label>
               <Input
                 placeholder={
-                  channelType === "email" ? "devops@company.org" : "@my_incident_bot or chat_id"
+                  channelType === "email"
+                    ? "devops@company.org, lead@company.org"
+                    : channelType === "slack"
+                      ? "https://hooks.slack.com/services/..."
+                      : "https://example.com/hooks/incidents"
                 }
                 value={channelDestination}
                 onChange={(e) => setChannelDestination(e.target.value)}
@@ -383,6 +423,18 @@ export function AlertRulesClient({ initialRules, initialChannels, logs }: AlertR
                 required
               />
             </div>
+
+            {channelType === "webhook" && (
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-black">Signing secret (optional)</label>
+                <Input
+                  placeholder="Used for the X-DP-Signature header"
+                  value={channelSecret}
+                  onChange={(e) => setChannelSecret(e.target.value)}
+                  className="h-8 rounded-md border-[#dde5dd] font-mono text-xs font-medium text-black placeholder:text-black"
+                />
+              </div>
+            )}
 
             <DialogFooter className="mt-4 flex items-center justify-end gap-2">
               <Button

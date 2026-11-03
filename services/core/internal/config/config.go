@@ -23,11 +23,29 @@ type Config struct {
 	ShutdownTimeout time.Duration `env:"SHUTDOWN_TIMEOUT" envDefault:"15s"`
 	CORSOrigins     []string      `env:"CORS_ORIGINS" envSeparator:"," envDefault:"http://localhost:3000"`
 
-	SessionSecret string `env:"SESSION_SECRET,required"`
+	SessionSecret string        `env:"SESSION_SECRET,required"`
+	SessionTTL    time.Duration `env:"SESSION_TTL" envDefault:"720h"` // 30 days
 
-	SMTPHost string `env:"SMTP_HOST" envDefault:"localhost"`
-	SMTPPort int    `env:"SMTP_PORT" envDefault:"1025"`
-	SMTPFrom string `env:"SMTP_FROM" envDefault:"DP 24x7 <alerts@dp24x7.local>"`
+	// AppURL is the dashboard origin, used for links in emails (invites, password reset).
+	AppURL string `env:"APP_URL" envDefault:"http://localhost:3000"`
+	// PublicAPIURL is how monitored apps reach this API, used to build heartbeat ping URLs.
+	PublicAPIURL string `env:"PUBLIC_API_URL" envDefault:"http://localhost:8080"`
+
+	SMTPHost     string `env:"SMTP_HOST" envDefault:"localhost"`
+	SMTPPort     int    `env:"SMTP_PORT" envDefault:"1025"`
+	SMTPUsername string `env:"SMTP_USERNAME"` // empty = no auth (mailpit)
+	SMTPPassword string `env:"SMTP_PASSWORD"`
+	SMTPFrom     string `env:"SMTP_FROM" envDefault:"DP 24x7 <alerts@dp24x7.local>"`
+
+	// Worker
+	MonitorConcurrency int `env:"MONITOR_CONCURRENCY" envDefault:"20"` // checks running at once
+
+	// Seed (cmd/seed): the first organization and owner created on a fresh install.
+	SeedOrgName       string `env:"SEED_ORG_NAME" envDefault:"Digital Pathshala"`
+	SeedOrgSlug       string `env:"SEED_ORG_SLUG" envDefault:"digital-pathshala"`
+	SeedOwnerEmail    string `env:"SEED_OWNER_EMAIL" envDefault:"admin@dp24x7.local"`
+	SeedOwnerName     string `env:"SEED_OWNER_NAME" envDefault:"Admin"`
+	SeedOwnerPassword string `env:"SEED_OWNER_PASSWORD"` // empty = a random one is generated and printed
 }
 
 func (c Config) IsProduction() bool { return c.Env == "production" }

@@ -9,6 +9,7 @@ import { StatusBadge } from "@/components/shared/status-badge";
 import { ExternalLink, CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { api, errorMessage } from "@/lib/api/browser";
 
 interface IncidentsTableProps {
   incidents: Incident[];
@@ -90,7 +91,15 @@ export function IncidentsTable({ incidents, isLoading = false }: IncidentsTableP
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => toast.success(`Incident ${inc.id} marked resolved`)}
+                onClick={async () => {
+                  try {
+                    await api("POST", `/incidents/${inc.id}/resolve`);
+                    toast.success(`Incident on ${inc.monitorName} resolved`);
+                    router.refresh();
+                  } catch (err) {
+                    toast.error(errorMessage(err));
+                  }
+                }}
                 className="h-7 gap-1 border-[#dde5dd] px-2 text-[11px] font-semibold text-black hover:bg-[#edf4ed]"
               >
                 <CheckCircle className="size-3 text-[#16a34a]" />

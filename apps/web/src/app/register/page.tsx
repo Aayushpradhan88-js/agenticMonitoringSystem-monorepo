@@ -10,12 +10,14 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Activity, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
+import { api, errorMessage } from "@/lib/api/browser";
 
 const registerSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
   email: z.string().email("Enter a valid email address"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
-  organizationName: z.string().min(2, "Organization name required"),
+  password: z.string().min(8, "Password must be at least 8 characters"),
+  // Only used by the very first sign-up, which creates the organization; later users join it.
+  organizationName: z.string().optional(),
 });
 
 type RegisterValues = z.infer<typeof registerSchema>;
@@ -34,10 +36,17 @@ export default function RegisterPage() {
 
   const onSubmit = async (values: RegisterValues) => {
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 600));
-    setLoading(false);
-    toast.success(`Account created for ${values.name} at ${values.organizationName}`);
-    router.push("/dashboard");
+    try {
+      const inviteToken = new URLSearchParams(window.location.search).get("invite") ?? undefined;
+      await api("POST", "/auth/register", { ...values, inviteToken });
+      toast.success(`Welcome, ${values.name}`);
+      router.push("/dashboard");
+      router.refresh();
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -94,7 +103,9 @@ export default function RegisterPage() {
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-bold text-black">Organization name</label>
+            <label className="text-xs font-bold text-black">
+              Organization name <span className="font-normal">(first account only)</span>
+            </label>
             <Input
               placeholder="e.g. Digital Pathshala"
               {...register("organizationName")}

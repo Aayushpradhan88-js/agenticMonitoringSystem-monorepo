@@ -22,7 +22,7 @@ export interface Project {
   monitorsCount: number;
   openIncidentsCount: number;
   status: ProjectStatus;
-  lastEventAt: string;
+  lastEventAt: string | null;
   createdAt: string;
 }
 
@@ -53,7 +53,8 @@ export interface Monitor {
   uptime24h: number;
   avgResponseTime: number;
   sslExpiryDays: number | null;
-  lastCheckedAt: string;
+  lastCheckedAt: string | null;
+  heartbeatUrl?: string | null;
   alertRuleId?: string | null;
   createdAt: string;
 }
@@ -75,7 +76,7 @@ export interface IncidentTimelineEvent {
   title: string;
   description: string;
   timestamp: string;
-  type: "failed" | "opened" | "alert" | "recovered";
+  type: "failed" | "opened" | "alert" | "recovered" | "acknowledged" | "resolved" | "comment";
 }
 
 export interface Incident {
@@ -83,8 +84,10 @@ export interface Incident {
   orgId: string;
   projectId: string;
   projectName: string;
-  monitorId: string;
+  monitorId: string | null;
   monitorName: string;
+  title: string;
+  severity: string;
   cause: string;
   startedAt: string;
   resolvedAt: string | null;
@@ -177,9 +180,9 @@ export interface Channel {
   id: string;
   orgId: string;
   name: string;
-  type: "email" | "telegram";
+  type: "email" | "slack" | "webhook";
   destination: string;
-  status: "active" | "unverified";
+  status: "active" | "unverified" | "disabled";
   createdAt: string;
 }
 
@@ -216,7 +219,7 @@ export interface ApiKey {
   key: string;
   name: string;
   createdAt: string;
-  lastUsedAt: string;
+  lastUsedAt: string | null;
 }
 
 export interface TimeSeriesPoint {

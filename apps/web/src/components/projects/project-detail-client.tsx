@@ -34,6 +34,7 @@ import {
 } from "lucide-react";
 import { ColumnDef } from "@tanstack/react-table";
 import { toast } from "sonner";
+import { api, errorMessage } from "@/lib/api/browser";
 
 interface ProjectDetailClientProps {
   project: Project;
@@ -44,6 +45,7 @@ interface ProjectDetailClientProps {
   slowQueries: SlowQuery[];
   alertRules: AlertRule[];
   timeSeries: TimeSeriesPoint[];
+  ingestUrl: string;
 }
 
 export function ProjectDetailClient({
@@ -55,14 +57,35 @@ export function ProjectDetailClient({
   slowQueries,
   alertRules,
   timeSeries,
+  ingestUrl,
 }: ProjectDetailClientProps) {
-  const [apiKey, setApiKey] = useState(project.apiKey);
+  // The API only returns a key's prefix; the full key is visible once, right after it is created.
+  const [apiKey, setApiKey] = useState(project.apiKey || "No key yet");
 
-  const handleRegenerateKey = () => {
-    const nextKey = `dpm_live_${Math.random().toString(36).substring(2, 18)}`;
-    setApiKey(nextKey);
-    toast.success("Project API key regenerated successfully");
+  const handleRegenerateKey = async () => {
+    try {
+      const created = await api<{ key: string }>("POST", "/api-keys", {
+        projectId: project.id,
+        name: `${project.name} key`,
+      });
+      setApiKey(created.key);
+      toast.success("New API key created. Copy it now; it will not be shown again.");
+    } catch (err) {
+      toast.error(errorMessage(err));
+    }
   };
+
+  const installCmd = "npm install @opentelemetry/api @opentelemetry/auto-instrumentations-node";
+  const startCmd = "node --require @opentelemetry/auto-instrumentations-node/register server.js";
+  // Until a new key is generated we only know its prefix (ends in "…").
+  const fullKey = apiKey !== "No key yet" && !apiKey.endsWith("…");
+  const envSnippet = [
+    `OTEL_SERVICE_NAME=${project.slug}`,
+    `OTEL_EXPORTER_OTLP_ENDPOINT=${ingestUrl}/otlp`,
+    `OTEL_EXPORTER_OTLP_HEADERS=X-DP-Key=${fullKey ? apiKey : "<your API key>"}`,
+    `OTEL_RESOURCE_ATTRIBUTES=deployment.environment=${project.environment}`,
+    "OTEL_METRICS_EXPORTER=none",
+  ].join("\n");
 
   const routeColumns: ColumnDef<SlowRoute>[] = [
     {
@@ -144,17 +167,17 @@ export function ProjectDetailClient({
       ),
     },
     {
-      accessorKey: "avgDurationMs",
+      accessorKey: "avgDuration",
       header: "Avg duration",
       cell: ({ row }) => (
-        <span className="text-xs font-bold text-black">{row.original.avgDurationMs} ms</span>
+        <span className="text-xs font-bold text-black">{row.original.avgDuration} ms</span>
       ),
     },
     {
-      accessorKey: "maxDurationMs",
+      accessorKey: "maxDuration",
       header: "Max duration",
       cell: ({ row }) => (
-        <span className="text-xs font-bold text-black">{row.original.maxDurationMs} ms</span>
+        <span className="text-xs font-bold text-black">{row.original.maxDuration} ms</span>
       ),
     },
     {
@@ -394,30 +417,30 @@ export function ProjectDetailClient({
             </div>
 
             <div className="space-y-3">
-              <span className="block text-xs font-bold text-black">1. Install the SDK package</span>
+              <p className="text-xs font-normal text-black">
+                Any OpenTelemetry SDK can send traces and errors here. For a Node.js app (Express,
+                Next.js, NestJS…) no code changes are needed:
+              </p>
+              <span className="block text-xs font-bold text-black">1. Install the auto-instrumentation</span>
               <div className="flex items-center justify-between rounded-md border border-[#dde5dd] bg-[#f7faf7] p-3 font-mono text-xs text-black">
-                <code>bun add @dp-monitor/node</code>
-                <CopyButton value="bun add @dp-monitor/node" label="Install command" />
+                <code>{installCmd}</code>
+                <CopyButton value={installCmd} label="Install command" />
               </div>
 
               <span className="block pt-2 text-xs font-bold text-black">
-                2. Initialize in your Express / Next.js entrypoint
+                2. Set these environment variables on the app
               </span>
               <div className="relative rounded-md border border-l-4 border-[#dde5dd] border-l-[#16a34a] bg-white p-3 font-mono text-xs leading-relaxed text-black">
-                <pre>{`import { initDPMonitor } from "@dp-monitor/node";
-
-initDPMonitor({
-  apiKey: "${apiKey}",
-  project: "${project.name}",
-  environment: "${project.environment}",
-  tracesSampleRate: 1.0,
-});`}</pre>
+                <pre className="whitespace-pre-wrap">{envSnippet}</pre>
                 <div className="absolute top-2 right-2">
-                  <CopyButton
-                    value={`import { initDPMonitor } from "@dp-monitor/node";\n\ninitDPMonitor({\n  apiKey: "${apiKey}",\n  project: "${project.name}",\n  environment: "${project.environment}",\n  tracesSampleRate: 1.0,\n});`}
-                    label="Code snippet"
-                  />
+                  <CopyButton value={envSnippet} label="Environment variables" />
                 </div>
+              </div>
+
+              <span className="block pt-2 text-xs font-bold text-black">3. Start the app with the instrumentation loaded</span>
+              <div className="flex items-center justify-between rounded-md border border-[#dde5dd] bg-[#f7faf7] p-3 font-mono text-xs text-black">
+                <code>{startCmd}</code>
+                <CopyButton value={startCmd} label="Start command" />
               </div>
             </div>
           </div>

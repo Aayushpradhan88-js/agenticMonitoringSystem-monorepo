@@ -14,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { toast } from "sonner";
+import { api, errorMessage } from "@/lib/api/browser";
 
 interface MonitorsTableProps {
   monitors: Monitor[];
@@ -29,6 +30,16 @@ export function MonitorsTable({
   isLoading = false,
 }: MonitorsTableProps) {
   const router = useRouter();
+
+  const run = async (action: () => Promise<unknown>, done: string) => {
+    try {
+      await action();
+      toast.success(done);
+      router.refresh();
+    } catch (err) {
+      toast.error(errorMessage(err));
+    }
+  };
 
   const columns: ColumnDef<Monitor>[] = [
     {
@@ -99,6 +110,9 @@ export function MonitorsTable({
       accessorKey: "lastCheckedAt",
       header: "Last check",
       cell: ({ row }) => {
+        if (!row.original.lastCheckedAt) {
+          return <span className="text-xs font-normal text-black">Not yet</span>;
+        }
         const d = new Date(row.original.lastCheckedAt);
         return (
           <span className="text-xs font-normal whitespace-nowrap text-black">
@@ -134,7 +148,10 @@ export function MonitorsTable({
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={() =>
-                    toast.success(m.status === "paused" ? `Resumed ${m.name}` : `Paused ${m.name}`)
+                    run(
+                      () => api("POST", `/monitors/${m.id}/${m.status === "paused" ? "resume" : "pause"}`),
+                      m.status === "paused" ? `Resumed ${m.name}` : `Paused ${m.name}`,
+                    )
                   }
                   className="cursor-pointer text-xs font-semibold text-black hover:bg-[#edf4ed]"
                 >
@@ -151,7 +168,11 @@ export function MonitorsTable({
                   )}
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                  onClick={() => toast.error(`Deleted monitor ${m.name}`)}
+                  onClick={() => {
+                    if (confirm(`Delete monitor "${m.name}"? Its check history is kept.`)) {
+                      run(() => api("DELETE", `/monitors/${m.id}`), `Deleted monitor ${m.name}`);
+                    }
+                  }}
                   className="cursor-pointer text-xs font-semibold text-[#dc2626] hover:bg-[#fee2e2]"
                 >
                   <Trash2 className="mr-2 size-3.5" />

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Organization, Member, ApiKey, MemberRole } from "@/types";
 import { PageHeader } from "@/components/shared/page-header";
 import { DataTable } from "@/components/tables/data-table";
@@ -26,62 +27,81 @@ import {
 import { Plus, RotateCw } from "lucide-react";
 import { ColumnDef } from "@tanstack/react-table";
 import { toast } from "sonner";
+import { api, errorMessage } from "@/lib/api/browser";
 
 interface SettingsClientProps {
   organization: Organization;
   initialMembers: Member[];
   initialApiKeys: ApiKey[];
+  user: { name: string; email: string };
 }
 
 export function SettingsClient({
   organization,
   initialMembers,
   initialApiKeys,
+  user,
 }: SettingsClientProps) {
-  const [members, setMembers] = useState(initialMembers);
-  const [apiKeys, setApiKeys] = useState(initialApiKeys);
+  const router = useRouter();
+  const members = initialMembers;
+  const apiKeys = initialApiKeys;
+  const [orgName, setOrgName] = useState(organization.name);
   const [inviteDialogOpen, setInviteDialogOpen] = useState(false);
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState<MemberRole>("member");
 
   // Profile state
-  const [profileName, setProfileName] = useState("Aayush Sharma");
-  const [profileEmail, setProfileEmail] = useState("aayush@digitalpathshala.org");
+  const [profileName, setProfileName] = useState(user.name);
+  const [profileEmail, setProfileEmail] = useState(user.email);
 
-  const handleInvite = (e: React.FormEvent) => {
+  const handleInvite = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!inviteEmail) {
       toast.error("Email is required");
       return;
     }
-    const newMember: Member = {
-      id: `mem_${Date.now()}`,
-      orgId: organization.id,
-      name: inviteEmail.split("@")[0],
-      email: inviteEmail,
-      role: inviteRole,
-      avatar: inviteEmail.substring(0, 2).toUpperCase(),
-      joinedAt: new Date().toISOString(),
-    };
-    setMembers((prev) => [...prev, newMember]);
-    setInviteDialogOpen(false);
-    setInviteEmail("");
-    toast.success(`Invitation sent to ${inviteEmail}`);
+    try {
+      const inv = await api<{ inviteUrl: string }>("POST", "/invitations", {
+        email: inviteEmail,
+        role: inviteRole,
+      });
+      await navigator.clipboard.writeText(inv.inviteUrl).catch(() => {});
+      setInviteDialogOpen(false);
+      setInviteEmail("");
+      toast.success(`Invitation emailed to ${inviteEmail}. The sign-up link is also on your clipboard.`);
+    } catch (err) {
+      toast.error(errorMessage(err));
+    }
   };
 
-  const handleRegenerateApiKey = (keyId: string) => {
-    setApiKeys((prev) =>
-      prev.map((k) =>
-        k.id === keyId
-          ? {
-              ...k,
-              key: `dpm_live_${Math.random().toString(36).substring(2, 18)}`,
-              lastUsedAt: "Just now",
-            }
-          : k,
-      ),
-    );
-    toast.success("API key regenerated");
+  // Rotating a key creates a new one for the same project, then revokes the old one.
+  // The full key is only readable now, so it is shown once and copied to the clipboard.
+  const handleRegenerateApiKey = async (key: ApiKey) => {
+    if (!confirm(`Rotate "${key.name}"? Apps using the old key will stop sending data until updated.`)) {
+      return;
+    }
+    try {
+      const created = await api<ApiKey>("POST", "/api-keys", {
+        projectId: key.projectId,
+        name: key.name,
+      });
+      await api("DELETE", `/api-keys/${key.id}`);
+      await navigator.clipboard.writeText(created.key).catch(() => {});
+      window.prompt("New API key (copied to clipboard). It will not be shown again:", created.key);
+      router.refresh();
+    } catch (err) {
+      toast.error(errorMessage(err));
+    }
+  };
+
+  const handleSaveOrganization = async () => {
+    try {
+      await api("PATCH", "/organization", { name: orgName });
+      toast.success("Organization details saved");
+      router.refresh();
+    } catch (err) {
+      toast.error(errorMessage(err));
+    }
   };
 
   const memberColumns: ColumnDef<Member>[] = [
@@ -150,7 +170,9 @@ export function SettingsClient({
       accessorKey: "lastUsedAt",
       header: "Last active",
       cell: ({ row }) => (
-        <span className="text-xs font-medium text-black">{row.original.lastUsedAt}</span>
+        <span className="text-xs font-medium text-black">
+          {row.original.lastUsedAt ? new Date(row.original.lastUsedAt).toLocaleString() : "Never"}
+        </span>
       ),
     },
     {
@@ -161,7 +183,7 @@ export function SettingsClient({
           <Button
             variant="outline"
             size="sm"
-            onClick={() => handleRegenerateApiKey(row.original.id)}
+            onClick={() => handleRegenerateApiKey(row.original)}
             className="h-7 gap-1 border-[#dde5dd] text-xs font-semibold text-black hover:bg-[#edf4ed]"
           >
             <RotateCw className="size-3" />
@@ -223,7 +245,8 @@ export function SettingsClient({
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-black">Organization display name</label>
                 <Input
-                  defaultValue={organization.name}
+                  value={orgName}
+                  onChange={(e) => setOrgName(e.target.value)}
                   className="h-8 rounded-md border-[#dde5dd] text-xs font-medium text-black placeholder:text-black"
                 />
               </div>
@@ -261,7 +284,7 @@ export function SettingsClient({
 
               <div className="pt-2">
                 <Button
-                  onClick={() => toast.success("Organization details saved")}
+                  onClick={handleSaveOrganization}
                   className="h-8 rounded-md bg-[#16a34a] px-4 text-xs font-bold text-white hover:bg-[#15803d]"
                 >
                   Save changes
@@ -352,7 +375,7 @@ export function SettingsClient({
 
               <div className="pt-2">
                 <Button
-                  onClick={() => toast.success("Profile saved successfully")}
+                  onClick={() => toast.info("Editing your profile is not available yet")}
                   className="h-8 rounded-md bg-[#16a34a] px-4 text-xs font-bold text-white hover:bg-[#15803d]"
                 >
                   Save profile

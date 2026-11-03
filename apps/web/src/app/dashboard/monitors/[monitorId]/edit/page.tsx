@@ -2,12 +2,7 @@ import React from "react";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/shared/page-header";
 import { MonitorForm } from "@/components/forms/monitor-form";
-import { getMonitors, getMonitorById, getProjects, getAlertRules } from "@/lib/api";
-
-export async function generateStaticParams() {
-  const monitors = await getMonitors();
-  return monitors.map((m) => ({ monitorId: m.id }));
-}
+import { getMonitorById, getProjects, getAlertRules } from "@/lib/api";
 
 export default async function EditMonitorPage({
   params,

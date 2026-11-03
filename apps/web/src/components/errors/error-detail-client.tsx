@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ErrorGroup, TimeSeriesPoint } from "@/types";
 import { PageHeader } from "@/components/shared/page-header";
@@ -11,6 +12,7 @@ import { CopyButton } from "@/components/shared/copy-button";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, CheckCircle, EyeOff, Bug, Users, Clock, Layers } from "lucide-react";
 import { toast } from "sonner";
+import { api, errorMessage } from "@/lib/api/browser";
 
 interface ErrorDetailClientProps {
   error: ErrorGroup;
@@ -18,17 +20,21 @@ interface ErrorDetailClientProps {
 }
 
 export function ErrorDetailClient({ error, occurrencesSeries }: ErrorDetailClientProps) {
+  const router = useRouter();
   const [status, setStatus] = useState(error.status);
 
-  const handleResolve = () => {
-    setStatus("resolved");
-    toast.success(`Error '${error.exceptionType}' marked as resolved`);
+  const setErrorStatus = async (next: "resolved" | "ignored") => {
+    try {
+      await api("POST", `/errors/${error.id}/${next === "resolved" ? "resolve" : "ignore"}`);
+      setStatus(next);
+      toast.success(`Error '${error.exceptionType}' marked as ${next}`);
+      router.refresh();
+    } catch (err) {
+      toast.error(errorMessage(err));
+    }
   };
-
-  const handleIgnore = () => {
-    setStatus("ignored");
-    toast.info(`Error '${error.exceptionType}' marked as ignored`);
-  };
+  const handleResolve = () => setErrorStatus("resolved");
+  const handleIgnore = () => setErrorStatus("ignored");
 
   // Split stack trace lines and highlight the primary failing line (line 3 or first app line)
   const stackLines = error.stackTrace.split("\n");
@@ -118,7 +124,7 @@ export function ErrorDetailClient({ error, occurrencesSeries }: ErrorDetailClien
         unit="events"
         series={[
           {
-            key: "errorRate",
+            key: "occurrences",
             name: "Occurrences",
             color: "#dc2626",
             unit: "",

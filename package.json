@@ -8,6 +8,7 @@
     "packages/*"
   ],
   "scripts": {
+    "//dev:web": "Starts the web service with hot reloading",
     "dev:web": "bun run --filter web dev",
     "build:web": "bun run --filter web build",
     "build": "bun run --filter web build",
@@ -15,19 +16,37 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepare": "husky",
-    "dev:db": "docker compose up -d postgres mailpit",
+
+    "//dev:api": "Starts the core service with air for hot reloading",
     "dev:api": "cd services/core && air",
+
+    "//dev:up": "Starts postgres + mailpit via docker compose. Docker Desktop must be running.",
+    "dev:up": "docker compose up -d postgres mailpit",
+
+    "//dev:down": "Stops all docker compose services",
+    "dev:down": "docker compose down",
+
+    "//dev:db": "Stops and removes the postgres volume",
+    "dev:db": "docker compose down -v",
+    
     "dev:worker": "cd services/core && go run ./cmd/worker",
     "db:migrate": "goose up",
     "db:status": "goose status",
     "db:down": "goose down",
     "db:new": "goose -s create",
+
+    "//db:seed": "Creates the first organization, owner, demo project, API key and monitor. Idempotent. Set SEED_OWNER_EMAIL / SEED_OWNER_PASSWORD in .env.",
+    "db:seed": "cd services/core && go run ./cmd/seed",
+    
     "db:generate": "docker run --rm -v ./services/core:/src -w /src sqlc/sqlc generate",
     "core:build": "cd services/core && go build ./...",
     "core:test": "cd services/core && go test ./...",
     "core:vet": "cd services/core && go vet ./...",
     "stack:up": "docker compose --profile app up -d --build",
-    "stack:down": "docker compose --profile app down"
+    "stack:down": "docker compose --profile app down",
+    "prod:up": "docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build",
+    "prod:logs": "docker compose -f docker-compose.prod.yml --env-file .env.production logs -f --tail 100",
+    "prod:backup": "docker compose -f docker-compose.prod.yml --env-file .env.production exec backup /backup.sh"
   },
   "devDependencies": {
     "@types/bun": "latest",

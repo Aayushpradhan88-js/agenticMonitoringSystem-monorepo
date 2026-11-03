@@ -1,21 +1,6 @@
-import {
-  mockOrganization,
-  mockProjects,
-  mockMonitors,
-  mockChecks,
-  mockIncidents,
-  mockErrorGroups,
-  mockSlowRoutes,
-  mockSlowQueries,
-  mockAlertRules,
-  mockChannels,
-  mockAlertLogs,
-  mockMembers,
-  mockApiKeys,
-  mockResponseTimeSeries,
-  mockMonitorResponseTimes,
-  mockEmptyTimeSeries,
-} from "@/lib/mock";
+import "server-only";
+import { format } from "date-fns";
+import { apiGet, orNull } from "./server";
 import {
   Organization,
   Project,
@@ -33,149 +18,203 @@ import {
   TimeSeriesPoint,
 } from "@/types";
 
+// Data access for Server Components. Every function calls the Go API with the
+// user's session; the shapes below adapt the few places where the API returns
+// null (no data yet) to what the UI components expect.
+
 export interface FilterParams {
   projectId?: string;
   timeRange?: string;
   status?: string;
 }
 
+type ApiMonitor = Omit<Monitor, "uptime30d" | "uptime7d" | "uptime24h" | "avgResponseTime"> & {
+  uptime30d: number | null;
+  uptime7d: number | null;
+  uptime24h: number | null;
+  avgResponseTime: number | null;
+  lastResponseMs: number | null;
+};
+
+type ApiIncident = Omit<Incident, "monitorName" | "status"> & {
+  monitorName: string | null;
+  ruleName: string | null;
+  status: "open" | "acknowledged" | "resolved";
+};
+
+type ApiCheck = Omit<Check, "responseTime" | "statusCode"> & {
+  responseTime: number | null;
+  statusCode: number | null;
+};
+
+const toMonitor = (m: ApiMonitor): Monitor => ({
+  ...m,
+  uptime30d: m.uptime30d ?? 100,
+  uptime7d: m.uptime7d ?? 100,
+  uptime24h: m.uptime24h ?? 100,
+  avgResponseTime: m.avgResponseTime ?? m.lastResponseMs ?? 0,
+  keyword: m.keyword ?? undefined,
+});
+
+const toIncident = (i: ApiIncident): Incident => ({
+  ...i,
+  monitorName: i.monitorName ?? i.ruleName ?? i.title,
+  // The UI has no separate "acknowledged" state; it is still an open incident.
+  status: i.status === "resolved" ? "resolved" : "open",
+});
+
+const toCheck = (c: ApiCheck): Check => ({
+  ...c,
+  responseTime: c.responseTime ?? 0,
+  statusCode: c.statusCode ?? 0,
+});
+
+// Chart x-axis labels: time of day for short ranges, date for long ones.
+function toSeries(points: TimeSeriesPoint[], range?: string): TimeSeriesPoint[] {
+  const pattern = range === "7d" || range === "30d" ? "MMM d" : "HH:mm";
+  return points.map((p) => ({ ...p, timestamp: format(new Date(p.timestamp), pattern) }));
+}
+
 export async function getOrganization(): Promise<Organization> {
-  return mockOrganization;
+  return apiGet<Organization>("/organization");
 }
 
 export async function getProjects(): Promise<Project[]> {
-  return [...mockProjects];
+  return apiGet<Project[]>("/projects");
 }
 
 export async function getProjectById(id: string): Promise<Project | null> {
-  const p = mockProjects.find((proj) => proj.id === id || proj.slug === id);
-  return p ? { ...p } : null;
+  return orNull(apiGet<Project>(`/projects/${encodeURIComponent(id)}`));
 }
 
 export async function getMonitors(filters?: FilterParams): Promise<Monitor[]> {
-  let list = [...mockMonitors];
-  if (filters?.projectId && filters.projectId !== "all") {
-    list = list.filter((m) => m.projectId === filters.projectId);
-  }
-  if (filters?.status && filters.status !== "all") {
-    list = list.filter((m) => m.status === filters.status);
-  }
-  return list;
+  const list = await apiGet<ApiMonitor[]>("/monitors", {
+    projectId: filters?.projectId,
+    status: filters?.status,
+  });
+  return list.map(toMonitor);
 }
 
 export async function getMonitorById(id: string): Promise<Monitor | null> {
-  const m = mockMonitors.find((mon) => mon.id === id);
-  return m ? { ...m } : null;
+  const m = await orNull(apiGet<ApiMonitor>(`/monitors/${encodeURIComponent(id)}`));
+  return m ? toMonitor(m) : null;
 }
 
 export async function getMonitorChecks(monitorId: string): Promise<Check[]> {
-  return mockChecks.filter((c) => c.monitorId === monitorId);
+  const list = await apiGet<ApiCheck[]>(`/monitors/${encodeURIComponent(monitorId)}/checks`, {
+    limit: "100",
+  });
+  return list.map(toCheck);
 }
 
-export async function getIncidents(filters?: FilterParams): Promise<Incident[]> {
-  let list = [...mockIncidents];
-  if (filters?.projectId && filters.projectId !== "all") {
-    list = list.filter((inc) => inc.projectId === filters.projectId);
-  }
-  if (filters?.status && filters.status !== "all") {
-    list = list.filter((inc) => inc.status === filters.status);
-  }
-  return list;
+export async function getIncidents(filters?: FilterParams & { monitorId?: string }): Promise<Incident[]> {
+  const list = await apiGet<ApiIncident[]>("/incidents", {
+    projectId: filters?.projectId,
+    status: filters?.status,
+    monitorId: filters?.monitorId,
+  });
+  return list.map(toIncident);
 }
 
 export async function getIncidentById(id: string): Promise<Incident | null> {
-  const inc = mockIncidents.find((i) => i.id === id);
-  return inc ? { ...inc } : null;
+  const inc = await orNull(apiGet<ApiIncident>(`/incidents/${encodeURIComponent(id)}`));
+  return inc ? toIncident(inc) : null;
 }
 
 export async function getErrorGroups(filters?: FilterParams): Promise<ErrorGroup[]> {
-  let list = [...mockErrorGroups];
-  if (filters?.projectId && filters.projectId !== "all") {
-    list = list.filter((e) => e.projectId === filters.projectId);
-  }
-  if (filters?.status && filters.status !== "all") {
-    list = list.filter((e) => e.status === filters.status);
-  }
-  return list;
+  return apiGet<ErrorGroup[]>("/errors", {
+    projectId: filters?.projectId,
+    status: filters?.status,
+  });
 }
 
 export async function getErrorGroupById(id: string): Promise<ErrorGroup | null> {
-  const err = mockErrorGroups.find((e) => e.id === id);
-  return err ? { ...err } : null;
+  return orNull(apiGet<ErrorGroup>(`/errors/${encodeURIComponent(id)}`));
+}
+
+export async function getErrorTimeSeries(id: string, range?: string): Promise<TimeSeriesPoint[]> {
+  const points = await apiGet<TimeSeriesPoint[]>(`/errors/${encodeURIComponent(id)}/timeseries`, {
+    range,
+  });
+  return toSeries(points, range);
 }
 
 export async function getSlowRoutes(filters?: FilterParams): Promise<SlowRoute[]> {
-  let list = [...mockSlowRoutes];
-  if (filters?.projectId && filters.projectId !== "all") {
-    list = list.filter((r) => r.projectId === filters.projectId);
-  }
-  return list;
+  return apiGet<SlowRoute[]>("/performance/routes", {
+    projectId: filters?.projectId,
+    range: filters?.timeRange,
+  });
 }
 
 export async function getSlowQueries(filters?: FilterParams): Promise<SlowQuery[]> {
-  let list = [...mockSlowQueries];
-  if (filters?.projectId && filters.projectId !== "all") {
-    list = list.filter((q) => q.projectId === filters.projectId);
-  }
-  return list;
+  return apiGet<SlowQuery[]>("/performance/queries", {
+    projectId: filters?.projectId,
+    range: filters?.timeRange,
+  });
 }
 
 export async function getAlertRules(filters?: FilterParams): Promise<AlertRule[]> {
-  let list = [...mockAlertRules];
-  if (filters?.projectId && filters.projectId !== "all") {
-    list = list.filter((r) => r.projectId === filters.projectId || r.projectId === "all");
-  }
-  return list;
+  return apiGet<AlertRule[]>("/alert-rules", { projectId: filters?.projectId });
 }
 
 export async function getChannels(): Promise<Channel[]> {
-  return [...mockChannels];
+  return apiGet<Channel[]>("/channels");
 }
 
 export async function getAlertLogs(filters?: FilterParams): Promise<AlertLog[]> {
-  let list = [...mockAlertLogs];
-  if (filters?.projectId && filters.projectId !== "all") {
-    list = list.filter((l) => l.projectId === filters.projectId);
-  }
-  return list;
+  const logs = await apiGet<(Omit<AlertLog, "projectId" | "ruleId"> & { projectId: string | null; ruleId: string | null })[]>(
+    "/alert-logs",
+    { projectId: filters?.projectId },
+  );
+  return logs.map((l) => ({ ...l, projectId: l.projectId ?? "", ruleId: l.ruleId ?? "" }));
 }
 
 export async function getMembers(): Promise<Member[]> {
-  return [...mockMembers];
+  return apiGet<Member[]>("/members");
 }
 
 export async function getApiKeys(): Promise<ApiKey[]> {
-  return [...mockApiKeys];
+  return apiGet<ApiKey[]>("/api-keys");
 }
 
 export async function getPerformanceTimeSeries(filters?: FilterParams): Promise<TimeSeriesPoint[]> {
-  void filters;
-  return mockResponseTimeSeries;
+  const points = await apiGet<TimeSeriesPoint[]>("/performance/timeseries", {
+    projectId: filters?.projectId,
+    range: filters?.timeRange,
+  });
+  return toSeries(points, filters?.timeRange);
 }
 
-export async function getMonitorTimeSeries(monitorId: string): Promise<TimeSeriesPoint[]> {
-  void monitorId;
-  return mockMonitorResponseTimes;
+export async function getMonitorTimeSeries(monitorId: string, range?: string): Promise<TimeSeriesPoint[]> {
+  const points = await apiGet<TimeSeriesPoint[]>(
+    `/monitors/${encodeURIComponent(monitorId)}/timeseries`,
+    { range },
+  );
+  return toSeries(points, range);
 }
 
 export async function getEmptyTimeSeries(): Promise<TimeSeriesPoint[]> {
-  return mockEmptyTimeSeries;
+  return [];
+}
+
+export interface CurrentUser {
+  user: { id: string; name: string; email: string; avatar: string | null };
+  organization: Organization;
+  role: Member["role"];
+}
+
+export async function getCurrentUser(): Promise<CurrentUser> {
+  return apiGet<CurrentUser>("/me");
 }
 
 export async function getOverviewStats(projectId?: string) {
-  const monitors = await getMonitors({ projectId });
-  const openIncidents = (await getIncidents({ projectId, status: "open" })).length;
-  const up = monitors.filter((m) => m.status === "up").length;
-  const down = monitors.filter((m) => m.status === "down").length;
-  const slow = monitors.filter((m) => m.status === "slow").length;
-  const paused = monitors.filter((m) => m.status === "paused").length;
-
-  return {
-    totalMonitors: monitors.length,
-    upMonitors: up,
-    downMonitors: down,
-    slowMonitors: slow,
-    pausedMonitors: paused,
-    openIncidents,
-  };
+  return apiGet<{
+    totalMonitors: number;
+    upMonitors: number;
+    downMonitors: number;
+    slowMonitors: number;
+    pausedMonitors: number;
+    openIncidents: number;
+    unresolvedErrors: number;
+  }>("/overview", { projectId });
 }

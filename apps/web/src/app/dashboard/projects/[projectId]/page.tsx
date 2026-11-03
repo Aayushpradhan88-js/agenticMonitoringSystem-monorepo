@@ -1,7 +1,7 @@
 import React from "react";
 import { notFound } from "next/navigation";
+import { headers } from "next/headers";
 import {
-  getProjects,
   getProjectById,
   getMonitors,
   getIncidents,
@@ -12,11 +12,6 @@ import {
   getPerformanceTimeSeries,
 } from "@/lib/api";
 import { ProjectDetailClient } from "@/components/projects/project-detail-client";
-
-export async function generateStaticParams() {
-  const projects = await getProjects();
-  return projects.map((p) => ({ projectId: p.id }));
-}
 
 export default async function ProjectDetailPage({
   params,
@@ -29,6 +24,10 @@ export default async function ProjectDetailPage({
   if (!project) {
     notFound();
   }
+
+  // Apps send telemetry to the same origin the dashboard is served from.
+  const h = await headers();
+  const ingestUrl = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
 
   const [monitors, incidents, errors, slowRoutes, slowQueries, alertRules, timeSeries] =
     await Promise.all([
@@ -51,6 +50,7 @@ export default async function ProjectDetailPage({
       slowQueries={slowQueries}
       alertRules={alertRules}
       timeSeries={timeSeries}
+      ingestUrl={ingestUrl}
     />
   );
 }

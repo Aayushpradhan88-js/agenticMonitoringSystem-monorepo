@@ -10,10 +10,11 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Activity, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
+import { api, errorMessage } from "@/lib/api/browser";
 
 const resetSchema = z
   .object({
-    password: z.string().min(6, "Password must be at least 6 characters"),
+    password: z.string().min(8, "Password must be at least 8 characters"),
     confirmPassword: z.string().min(6, "Confirm password is required"),
   })
   .refine((data) => data.password === data.confirmPassword, {
@@ -35,12 +36,18 @@ export default function ResetPasswordPage() {
     resolver: zodResolver(resetSchema),
   });
 
-  const onSubmit = async () => {
+  const onSubmit = async (values: ResetValues) => {
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 600));
-    setLoading(false);
-    toast.success("Password reset successfully. Please log in.");
-    router.push("/login");
+    try {
+      const token = new URLSearchParams(window.location.search).get("token") ?? "";
+      await api("POST", "/auth/reset-password", { token, password: values.password });
+      toast.success("Password reset successfully. Please log in.");
+      router.push("/login");
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

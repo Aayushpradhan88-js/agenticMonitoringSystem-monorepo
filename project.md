@@ -7,11 +7,30 @@ The repo currently has only a **Next.js frontend backed by mock data** (`apps/we
 ### Requirements gathered
 | Area | Decision |
 |---|---|
-| Real end-to-end features | Uptime/API monitors, Error tracking, Performance (APM), Alerting |
-| Runtimes | Bun (JS tooling/frontend), **Go** for backend services, **Python** for AI service |
-| Storage | **One database: PostgreSQL + TimescaleDB extension.** Plain Postgres tables for config and state, TimescaleDB hypertables for high-volume checks, spans, error events and logs. No ClickHouse and no Redis in the MVP: Go goroutines handle scheduling |
-| Hosting | **Docker Compose** on **one always-on server** (small VPS or office machine, ~4 vCPU / 8 GB RAM). Developers use it from the browser; they run the stack locally only to develop it |
-| SDK targets | Browser JS (React/Next), Bun/Node, Python, Go |
+# Real end-to-end features 
+- Uptime/API monitors
+- Error tracking
+- Performance (APM)
+- Alerting (email, Slack, webhook)
+
+# Runtimes 
+- Bun (JS tooling/frontend)
+- Go for backend services,
+- Python for AI service 
+
+# Storage 
+One database: 
+   - PostgreSQL: Plain Postgres tables for config and state
+   - TimescaleDB:  TimescaleDB hypertables for high-volume checks, spans, error events and logs. No ClickHouse and no Redis in the MVP: Go goroutines handle scheduling |
+
+# Hosting
+ **Docker Compose** on **one always-on server** (small VPS or office machine, ~4 vCPU / 8 GB RAM). Developers use it from the browser; they run the stack locally only to develop it |
+
+# SDK targets 
+- Browser JS (React/Next)
+- Bun/Node
+- Python
+- Go 
 | Ingestion | **OpenTelemetry (OTLP/HTTP)**. Thin DP wrappers around the official OTel SDKs |
 | AI (Python) | Incident summaries, slow-API optimization tips, LLM/agent monitoring. LLM: **self-hosted Ollama** |
 | Users | Internal team only (5–6 developers, may grow), single org, but schema is multi-tenant ready |
@@ -65,7 +84,9 @@ ORMs (Prisma, Drizzle, GORM) are not used. The Go API is the only service that t
 
 Why not the alternatives: ClickHouse only shines at billions of rows and adds a second database to run, back up and learn. Supabase adds auth/REST features we already build in Go, and is heavy to self-host. At our scale one Postgres + TimescaleDB instance is enough, free, and simple.
 
-Docker image: `timescale/timescaledb:latest-pg17`.
+Docker image: `timescale/timescaledb:2.31.0-pg17` (pinned; same version in dev and production).
+
+Detailed table design, ER diagram and frontend mapping: [docs/database.md](docs/database.md). Production deployment: [docs/deployment.md](docs/deployment.md).
 
 ### Tables (MVP)
 **Regular Postgres tables (config & state):**
