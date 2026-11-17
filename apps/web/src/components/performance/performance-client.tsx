@@ -1,7 +1,11 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
+import { Sparkles } from "lucide-react";
 import { SlowRoute, SlowQuery, TimeSeriesPoint } from "@/types";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { AIInsightCard } from "@/components/ai/ai-insight-card";
 import { PageHeader } from "@/components/shared/page-header";
 import { MetricAreaChart } from "@/components/charts/metric-area-chart";
 import { DataTable } from "@/components/tables/data-table";
@@ -16,6 +20,7 @@ interface PerformanceClientProps {
 }
 
 export function PerformanceClient({ slowRoutes, slowQueries, timeSeries }: PerformanceClientProps) {
+  const [tipsFor, setTipsFor] = useState<SlowRoute | null>(null);
   const routeColumns: ColumnDef<SlowRoute>[] = [
     {
       accessorKey: "method",
@@ -39,10 +44,10 @@ export function PerformanceClient({ slowRoutes, slowQueries, timeSeries }: Perfo
       header: "API route endpoint",
       cell: ({ row }) => (
         <div className="flex flex-col">
-          <span className="max-w-[280px] truncate font-mono text-xs font-bold text-black">
+          <span className="max-w-[280px] truncate font-mono text-xs font-bold text-foreground">
             {row.original.route}
           </span>
-          <span className="text-[11px] font-medium text-black">{row.original.projectName}</span>
+          <span className="text-[11px] font-medium text-foreground">{row.original.projectName}</span>
         </div>
       ),
     },
@@ -50,7 +55,7 @@ export function PerformanceClient({ slowRoutes, slowQueries, timeSeries }: Perfo
       accessorKey: "requestCount",
       header: "Calls",
       cell: ({ row }) => (
-        <span className="text-xs font-semibold text-black">
+        <span className="text-xs font-semibold text-foreground">
           {row.original.requestCount.toLocaleString()}
         </span>
       ),
@@ -59,7 +64,7 @@ export function PerformanceClient({ slowRoutes, slowQueries, timeSeries }: Perfo
       accessorKey: "p50",
       header: "P50",
       cell: ({ row }) => (
-        <span className="text-xs font-medium text-black">{row.original.p50} ms</span>
+        <span className="text-xs font-medium text-foreground">{row.original.p50} ms</span>
       ),
     },
     {
@@ -80,7 +85,22 @@ export function PerformanceClient({ slowRoutes, slowQueries, timeSeries }: Perfo
       accessorKey: "errorRate",
       header: "Error %",
       cell: ({ row }) => (
-        <span className="text-xs font-bold text-black">{row.original.errorRate}%</span>
+        <span className="text-xs font-bold text-foreground">{row.original.errorRate}%</span>
+      ),
+    },
+    {
+      id: "tips",
+      header: "",
+      cell: ({ row }) => (
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setTipsFor(row.original)}
+          className="h-7 gap-1 rounded-md border-border px-2 text-[11px] font-semibold text-foreground hover:bg-accent"
+        >
+          <Sparkles className="size-3 text-[#7c3aed]" />
+          AI tips
+        </Button>
       ),
     },
   ];
@@ -91,7 +111,7 @@ export function PerformanceClient({ slowRoutes, slowQueries, timeSeries }: Perfo
       header: "Sanitized SQL query",
       cell: ({ row }) => (
         <div className="flex max-w-[420px] items-center gap-2">
-          <span className="block truncate font-mono text-[11px] font-normal text-black">
+          <span className="block truncate font-mono text-[11px] font-normal text-foreground">
             {row.original.query}
           </span>
           <CopyButton value={row.original.query} size="xs" />
@@ -102,7 +122,7 @@ export function PerformanceClient({ slowRoutes, slowQueries, timeSeries }: Perfo
       accessorKey: "projectName",
       header: "Project",
       cell: ({ row }) => (
-        <span className="text-xs font-semibold text-black">{row.original.projectName}</span>
+        <span className="text-xs font-semibold text-foreground">{row.original.projectName}</span>
       ),
     },
     {
@@ -123,7 +143,7 @@ export function PerformanceClient({ slowRoutes, slowQueries, timeSeries }: Perfo
       accessorKey: "count",
       header: "Count",
       cell: ({ row }) => (
-        <span className="text-xs font-semibold text-black">
+        <span className="text-xs font-semibold text-foreground">
           {row.original.count.toLocaleString()}
         </span>
       ),
@@ -132,7 +152,7 @@ export function PerformanceClient({ slowRoutes, slowQueries, timeSeries }: Perfo
       accessorKey: "route",
       header: "Triggering route",
       cell: ({ row }) => (
-        <span className="block max-w-[160px] truncate font-mono text-[11px] font-normal text-black">
+        <span className="block max-w-[160px] truncate font-mono text-[11px] font-normal text-foreground">
           {row.original.route}
         </span>
       ),
@@ -147,16 +167,16 @@ export function PerformanceClient({ slowRoutes, slowQueries, timeSeries }: Perfo
       />
 
       <Tabs defaultValue="apis" className="w-full space-y-5">
-        <TabsList className="h-9 rounded-md border border-[#dde5dd] bg-[#f7faf7] p-1">
+        <TabsList className="h-9 rounded-md border border-border bg-muted p-1">
           <TabsTrigger
             value="apis"
-            className="rounded-md px-4 py-1 text-xs font-bold text-black data-[state=active]:bg-white data-[state=active]:text-black"
+            className="rounded-md px-4 py-1 text-xs font-bold text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground"
           >
             Slow APIs
           </TabsTrigger>
           <TabsTrigger
             value="queries"
-            className="rounded-md px-4 py-1 text-xs font-bold text-black data-[state=active]:bg-white data-[state=active]:text-black"
+            className="rounded-md px-4 py-1 text-xs font-bold text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground"
           >
             Slow queries
           </TabsTrigger>
@@ -186,7 +206,7 @@ export function PerformanceClient({ slowRoutes, slowQueries, timeSeries }: Perfo
           />
 
           <div className="space-y-3">
-            <h3 className="text-sm font-bold tracking-tight text-black">Slowest API endpoints</h3>
+            <h3 className="text-sm font-bold tracking-tight text-foreground">Slowest API endpoints</h3>
             <DataTable
               columns={routeColumns}
               data={slowRoutes}
@@ -222,7 +242,7 @@ export function PerformanceClient({ slowRoutes, slowQueries, timeSeries }: Perfo
           />
 
           <div className="space-y-3">
-            <h3 className="text-sm font-bold tracking-tight text-black">Slow SQL / ORM queries</h3>
+            <h3 className="text-sm font-bold tracking-tight text-foreground">Slow SQL / ORM queries</h3>
             <DataTable
               columns={queryColumns}
               data={slowQueries}
@@ -234,6 +254,23 @@ export function PerformanceClient({ slowRoutes, slowQueries, timeSeries }: Perfo
           </div>
         </TabsContent>
       </Tabs>
+
+      <Dialog open={tipsFor !== null} onOpenChange={(open) => !open && setTipsFor(null)}>
+        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
+          <DialogTitle className="font-mono text-sm">
+            {tipsFor?.method} {tipsFor?.route}
+          </DialogTitle>
+          {tipsFor && (
+            <AIInsightCard
+              title="AI optimisation tips"
+              path={`/performance/tips?${new URLSearchParams({ projectId: tipsFor.projectId, method: tipsFor.method, route: tipsFor.route })}`}
+              generatePath="/performance/tips"
+              generateBody={{ projectId: tipsFor.projectId, method: tipsFor.method, route: tipsFor.route }}
+              emptyText="Generate tips from this route's latency and its slowest spans and queries over the last 24 hours."
+            />
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -40,6 +40,11 @@ type Config struct {
 	// Worker
 	MonitorConcurrency int `env:"MONITOR_CONCURRENCY" envDefault:"20"` // checks running at once
 
+	// AI service (services/ai). Empty URL disables incident summaries and route tips.
+	AIServiceURL   string `env:"AI_SERVICE_URL"`
+	AIServiceToken string `env:"AI_SERVICE_TOKEN"`
+	AIModel        string `env:"OLLAMA_MODEL" envDefault:"llama3.1:8b"` // recorded on queued jobs until the service reports the real one
+
 	// Seed (cmd/seed): the first organization and owner created on a fresh install.
 	SeedOrgName       string `env:"SEED_ORG_NAME" envDefault:"Digital Pathshala"`
 	SeedOrgSlug       string `env:"SEED_ORG_SLUG" envDefault:"digital-pathshala"`

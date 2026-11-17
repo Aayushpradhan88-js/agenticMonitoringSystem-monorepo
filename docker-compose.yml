@@ -1,5 +1,6 @@
 # Local dev:   docker compose up -d                 → postgres + mailpit only
 # Full stack:  docker compose --profile app up -d   → also migrate, api, worker
+# AI:          docker compose --profile ai up -d    → ollama + ai service
 name: dp-24x7
 
 services:
@@ -39,6 +40,8 @@ services:
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
       SMTP_HOST: mailpit
       SMTP_PORT: "1025"
+      AI_SERVICE_URL: ${AI_SERVICE_URL:-}
+      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:-dev-ai-token}
     depends_on:
       postgres:
         condition: service_healthy
@@ -65,5 +68,28 @@ services:
       migrate:
         condition: service_completed_successfully
 
+  ollama:
+    profiles: [ai]
+    image: ollama/ollama:0.12.6
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama:/root/.ollama
+
+  ai:
+    profiles: [ai]
+    build: ./services/ai
+    restart: unless-stopped
+    environment:
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:3b}
+      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:-dev-ai-token}
+    ports:
+      - "8090:8000"
+    depends_on:
+      - ollama
+
 volumes:
   pgdata:
+  ollama:

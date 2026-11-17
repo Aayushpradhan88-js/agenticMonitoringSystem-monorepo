@@ -1,0 +1,35 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "dp24x7"
+dynamic = ["version"]
+description = "DP 24x7 monitoring SDK: a thin OpenTelemetry wrapper for traces, errors and LLM spans"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "opentelemetry-api>=1.30",
+    "opentelemetry-sdk>=1.30",
+    "opentelemetry-exporter-otlp-proto-http>=1.30",
+    "opentelemetry-instrumentation-logging>=0.51b0",
+]
+
+[project.optional-dependencies]
+fastapi = ["opentelemetry-instrumentation-fastapi>=0.51b0"]
+flask = ["opentelemetry-instrumentation-flask>=0.51b0"]
+requests = ["opentelemetry-instrumentation-requests>=0.51b0"]
+httpx = ["opentelemetry-instrumentation-httpx>=0.51b0"]
+sqlalchemy = ["opentelemetry-instrumentation-sqlalchemy>=0.51b0"]
+psycopg = ["opentelemetry-instrumentation-psycopg>=0.51b0"]
+all = ["dp24x7[fastapi,flask,requests,httpx,sqlalchemy,psycopg]"]
+dev = ["dp24x7[all]", "pytest>=8", "fastapi", "httpx", "sqlalchemy<2.1"]
+
+[tool.hatch.version]
+path = "src/dp24x7/version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/dp24x7"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

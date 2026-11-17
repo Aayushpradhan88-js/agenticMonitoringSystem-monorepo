@@ -35,7 +35,7 @@ export function CopyButton({ value, label, className, size = "xs" }: CopyButtonP
       size={size}
       onClick={handleCopy}
       className={cn(
-        "h-7 gap-1.5 rounded-md border-[#dde5dd] px-2 text-xs font-medium text-black hover:bg-[#edf4ed]",
+        "h-7 gap-1.5 rounded-md border-border px-2 text-xs font-medium text-foreground hover:bg-accent",
         className,
       )}
       aria-label="Copy to clipboard"
@@ -43,7 +43,7 @@ export function CopyButton({ value, label, className, size = "xs" }: CopyButtonP
       {copied ? (
         <Check className="size-3 text-[#16a34a]" />
       ) : (
-        <Copy className="size-3 text-black" />
+        <Copy className="size-3 text-foreground" />
       )}
       {label && <span>{copied ? "Copied" : label}</span>}
     </Button>

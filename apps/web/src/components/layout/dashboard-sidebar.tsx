@@ -10,11 +10,13 @@ import {
   AlertTriangle,
   Bug,
   Gauge,
+  BrainCircuit,
   Bell,
   Settings,
   ShieldAlert,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ThemeToggleRow } from "@/components/theme/theme-toggle";
 
 export const SIDEBAR_NAV_ITEMS = [
   {
@@ -54,6 +56,12 @@ export const SIDEBAR_NAV_ITEMS = [
     exact: false,
   },
   {
+    label: "LLM & Agents",
+    href: "/dashboard/llm",
+    icon: BrainCircuit,
+    exact: false,
+  },
+  {
     label: "Alert rules",
     href: "/dashboard/alert-rules",
     icon: Bell,
@@ -78,7 +86,7 @@ export function DashboardSidebar({ onNavClick, className }: DashboardSidebarProp
   return (
     <aside
       className={cn(
-        "flex h-full w-56 flex-col justify-between border-r border-[#dde5dd] bg-white p-3",
+        "border-border bg-card flex h-full w-56 flex-col justify-between border-r p-3",
         className,
       )}
     >
@@ -88,14 +96,16 @@ export function DashboardSidebar({ onNavClick, className }: DashboardSidebarProp
           <Link
             href="/dashboard"
             onClick={onNavClick}
-            className="flex items-center gap-2.5 text-sm font-bold tracking-tight text-black"
+            className="text-foreground flex items-center gap-2.5 text-sm font-bold tracking-tight"
           >
             <div className="flex size-7 items-center justify-center rounded-md bg-[#16a34a] text-white">
               <Activity className="size-4" />
             </div>
             <div className="flex flex-col">
-              <span className="text-sm leading-tight font-extrabold text-black">DP Monitor</span>
-              <span className="text-[10px] font-semibold tracking-wider text-black uppercase">
+              <span className="text-foreground text-sm leading-tight font-extrabold">
+                DP Monitor
+              </span>
+              <span className="text-foreground text-[11px] font-semibold tracking-wider uppercase">
                 Digital Pathshala
               </span>
             </div>
@@ -115,10 +125,12 @@ export function DashboardSidebar({ onNavClick, className }: DashboardSidebarProp
                 onClick={onNavClick}
                 className={cn(
                   "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-xs font-semibold transition-colors",
-                  isActive ? "bg-[#16a34a] text-white" : "text-black hover:bg-[#edf4ed]",
+                  isActive ? "bg-[#16a34a] text-white" : "text-foreground hover:bg-accent",
                 )}
               >
-                <Icon className={cn("size-4 shrink-0", isActive ? "text-white" : "text-black")} />
+                <Icon
+                  className={cn("size-4 shrink-0", isActive ? "text-white" : "text-foreground")}
+                />
                 <span>{item.label}</span>
               </Link>
             );
@@ -126,15 +138,18 @@ export function DashboardSidebar({ onNavClick, className }: DashboardSidebarProp
         </nav>
       </div>
 
-      {/* System status pill in footer */}
-      <div className="rounded-md border border-[#dde5dd] bg-[#f7faf7] p-2.5">
-        <div className="flex items-center gap-1.5 text-xs font-bold text-black">
-          <ShieldAlert className="size-3.5 text-[#16a34a]" />
-          <span>Cluster status</span>
+      <div className="space-y-2">
+        {/* System status pill in footer */}
+        <div className="border-border bg-muted rounded-md border p-2.5">
+          <div className="text-foreground flex items-center gap-1.5 text-xs font-bold">
+            <ShieldAlert className="size-3.5 text-[#16a34a]" />
+            <span>Cluster status</span>
+          </div>
+          <p className="text-foreground mt-1 text-[11px] font-medium">
+            Global probe nodes 100% operational
+          </p>
         </div>
-        <p className="mt-1 text-[11px] font-medium text-black">
-          Global probe nodes 100% operational
-        </p>
+        <ThemeToggleRow />
       </div>
     </aside>
   );

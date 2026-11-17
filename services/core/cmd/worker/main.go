@@ -1,5 +1,5 @@
 // Command worker runs background jobs: monitor checks, incident lifecycle,
-// alert evaluation and notifications.
+// alert evaluation, notifications and AI jobs.
 package main
 
 import (
@@ -10,6 +10,7 @@ import (
 	"sync"
 	"syscall"
 
+	"github.com/Aayushpradhan88-js/dp-internal-24x7/services/core/internal/ai"
 	"github.com/Aayushpradhan88-js/dp-internal-24x7/services/core/internal/alert"
 	"github.com/Aayushpradhan88-js/dp-internal-24x7/services/core/internal/config"
 	"github.com/Aayushpradhan88-js/dp-internal-24x7/services/core/internal/database"
@@ -53,6 +54,7 @@ func run() error {
 	var wg sync.WaitGroup
 	wg.Go(func() { monitor.NewScheduler(pool, store, incidents, log, cfg.MonitorConcurrency).Run(ctx) })
 	wg.Go(func() { evaluator.New(pool, store, incidents, log).Run(ctx) })
+	wg.Go(func() { ai.New(cfg, pool, store, log).Run(ctx) })
 	wg.Wait()
 
 	log.Info("worker stopped")

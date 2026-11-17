@@ -1,12 +1,10 @@
 # DP Internal 24x7 — MVP Plan
 
-## Context
+### Context
 Digital Pathshala needs an internal monitoring system to test and watch its customers' products: SaaS platforms, LMS systems and agent-first platforms. 
-The repo currently has only a **Next.js frontend backed by mock data** (`apps/web/src/lib/mock`, `apps/web/src/lib/api/index.ts`, types in `apps/web/src/types/index.ts`). There is no backend, ingestion pipeline, SDK or AI layer yet. The goal is to build the MVP model used by the internal team only.
+Goal is to build the MVP model used by the internal team only.
 
 ### Requirements gathered
-| Area | Decision |
-|---|---|
 # Real end-to-end features 
 - Uptime/API monitors
 - Error tracking
@@ -21,26 +19,30 @@ The repo currently has only a **Next.js frontend backed by mock data** (`apps/we
 # Storage 
 One database: 
    - PostgreSQL: Plain Postgres tables for config and state
-   - TimescaleDB:  TimescaleDB hypertables for high-volume checks, spans, error events and logs. No ClickHouse and no Redis in the MVP: Go goroutines handle scheduling |
+   - TimescaleDB:  TimescaleDB hypertables for high-volume checks, spans, error events and logs. No ClickHouse and no Redis in the MVP: Go goroutines handle scheduling
 
 # Hosting
- **Docker Compose** on **one always-on server** (small VPS or office machine, ~4 vCPU / 8 GB RAM). Developers use it from the browser; they run the stack locally only to develop it |
+ **Docker Compose** on **one always-on server** (small VPS or office machine, ~4 vCPU / 8 GB RAM). Developers use it from the browser; they run the stack locally only to develop it
 
 # SDK targets 
 - Browser JS (React/Next)
 - Bun/Node
 - Python
 - Go 
-| Ingestion | **OpenTelemetry (OTLP/HTTP)**. Thin DP wrappers around the official OTel SDKs |
-| AI (Python) | Incident summaries, slow-API optimization tips, LLM/agent monitoring. LLM: **self-hosted Ollama** |
-| Users | Internal team only (5–6 developers, may grow), single org, but schema is multi-tenant ready |
-| Scale | 5–6 projects to start, no hard limit on adding more. A single node is enough |
-| Alert channels | Email, Slack, WhatsApp, Clickup generic webhook (replaces Telegram in the UI) |
+- Ingestion
+- OpenTelemetry (OTLP/HTTP): Thin DP wrappers around the official OTel SDKs 
+- AI (Python): Incident summaries, slow-API optimization tips, LLM/agent monitoring. 
+- LLM: Self-hosted Ollama
+
+# Users & Scale
+- Users: Internal team only (5–6 developers, may grow), single org, but schema is multi-tenant ready
+- Scale: 5–6 projects to start, no hard limit on adding more. A single node is enough.
+- Alert channels: Email, Slack, WhatsApp, Clickup generic webhook (replaces Telegram in the UI)
 
 ## Architecture
 ```
- customer apps ──(OTLP + x-dp-key)──┐
-                                     ▼
+ customer apps - (OTLP + x-dp-key)──┐
+                                    ▼
  apps/web (Next.js) ──REST──► services/core  (Go: cmd/api + cmd/worker)
                                      │
                                      ▼
@@ -50,10 +52,11 @@ One database:
                                      ▲
                    services/ai (Python FastAPI) ──► Ollama
 ```
-- **services/core** is one Go module with two binaries:
+- services/core is one Go module with two binaries:
   - `cmd/api`: dashboard REST API, auth, OTLP ingest endpoints (`/v1/traces`, `/v1/logs`), authenticated by project API key.
   - `cmd/worker`: monitor scheduler (goroutine per interval bucket), incident open/resolve, alert-rule evaluator, notifiers (SMTP, Slack, webhook), performance rollups.
-- **services/ai** (Python, FastAPI): `POST /incidents/{id}/summary` and `POST /routes/{id}/tips`. The worker calls it and stores results in `ai_insights`. Calls Ollama (default model `qwen2.5:7b` or `llama3.1:8b` or gemma2:2b, configurable).
+- services/ai (Python, FastAPI): 
+   - `POST /incidents/{id}/summary` & `POST /routes/{id}/tips`. The worker calls it and stores results in `ai_insights`. Calls Ollama (default model `qwen2.5:7b` or `llama3.1:8b` or gemma2:2b, configurable).
 - **packages/sdk-js** (browser + Bun/Node), **sdk-python**, **sdk-go**. Each wrapper does `init({ dsn, service, env, release })`. It configures the OTel trace and log exporters to the DP endpoint, enables auto-instrumentation for HTTP and DB, and captures unhandled errors (`window.onerror`, `unhandledrejection`, process hooks, Python `sys.excepthook`, Go `recover` middleware) as `exception` span events.
 - **packages/types**: shared TS types, moved from `apps/web/src/types`.
 

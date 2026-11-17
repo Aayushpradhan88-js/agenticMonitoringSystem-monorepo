@@ -1,0 +1,13 @@
+{
+  "name": "example-node-express",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --import ./instrument.js server.js"
+  },
+  "dependencies": {
+    "@dp24x7/sdk": "workspace:*",
+    "express": "^5.1.0",
+    "pg": "^8.16.0"
+  }
+}

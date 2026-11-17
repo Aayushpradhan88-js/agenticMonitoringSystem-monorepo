@@ -72,8 +72,9 @@ func newFrame(file, fn string, line, col int) Frame {
 }
 
 func isInApp(file string) bool {
+	// "/Go/src/" is the Go standard library on Windows (C:/Program Files/Go/src/...).
 	for _, marker := range []string{"node_modules", "site-packages", "dist-packages", "/usr/lib/", "/usr/local/go/src/",
-		"/go/pkg/mod/", "node:internal", "<anonymous>", "internal/", "webpack/runtime", "<frozen "} {
+		"/Go/src/", `\Go\src\`, "/go/pkg/mod/", "node:internal", "<anonymous>", "internal/", "webpack/runtime", "<frozen "} {
 		if strings.Contains(file, marker) {
 			return false
 		}

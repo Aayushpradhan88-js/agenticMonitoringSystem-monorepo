@@ -32,12 +32,21 @@ type Store interface {
 	RequestSeries(ctx context.Context, orgID uuid.UUID, projectID *uuid.UUID, since time.Time, bucket time.Duration) ([]RequestPoint, error)
 	RouteP95(ctx context.Context, orgID, projectID uuid.UUID, since time.Time) (*float64, error)
 	MaxQueryMs(ctx context.Context, orgID, projectID uuid.UUID, since time.Time) (*float64, error)
+	// RouteProfile is one route's latency plus the slowest child operations inside its
+	// slowest requests; nil when the route has no server spans in the window.
+	RouteProfile(ctx context.Context, orgID, projectID uuid.UUID, method, route string, since time.Time) (*RouteProfile, error)
+
+	// LLM & agents: spans carrying OpenTelemetry GenAI attributes (gen_ai.*)
+	LLMModels(ctx context.Context, orgID uuid.UUID, projectID *uuid.UUID, since time.Time) ([]LLMModelStat, error)
+	LLMCalls(ctx context.Context, orgID uuid.UUID, projectID *uuid.UUID, since time.Time, limit int) ([]LLMCall, error)
 
 	// Errors
 	ErrorEvents(ctx context.Context, orgID, groupID uuid.UUID, limit int) ([]ErrorEvent, error)
 	ErrorEventSeries(ctx context.Context, orgID, groupID uuid.UUID, since time.Time, bucket time.Duration) ([]CountPoint, error)
 	ErrorGroupUserCount(ctx context.Context, groupID uuid.UUID) (int64, error)
 	ErrorEventCount(ctx context.Context, orgID, projectID uuid.UUID, since time.Time) (int64, error)
+	// TopErrors groups a project's error events in [from, to) by error group, most frequent first.
+	TopErrors(ctx context.Context, orgID, projectID uuid.UUID, from, to time.Time, limit int) ([]ErrorCount, error)
 }
 
 // CheckResult is one uptime check run by the worker.
@@ -148,6 +157,58 @@ type QueryStat struct {
 	AvgMs     float64
 	MaxMs     float64
 	Route     string // most common parent route name, "" if unknown
+}
+
+type RouteProfile struct {
+	Service  string
+	Requests int64
+	Errors   int64
+	P50      float64
+	P95      float64
+	P99      float64
+	Children []ChildStat
+}
+
+// ChildStat aggregates one kind of child span (same name and statement) across slow requests.
+type ChildStat struct {
+	Name        string
+	Kind        string
+	DBStatement *string
+	AvgMs       float64
+	Count       int64
+}
+
+type LLMModelStat struct {
+	ProjectID    uuid.UUID
+	System       string
+	Model        string
+	Calls        int64
+	Errors       int64
+	InputTokens  int64
+	OutputTokens int64
+	AvgMs        float64
+	P95Ms        float64
+}
+
+type LLMCall struct {
+	Ts           time.Time
+	ProjectID    uuid.UUID
+	Service      string
+	TraceID      string
+	System       string
+	Model        string
+	Operation    string
+	DurationMs   float64
+	InputTokens  *int64
+	OutputTokens *int64
+	Error        bool
+}
+
+type ErrorCount struct {
+	GroupID       uuid.UUID
+	ExceptionType string
+	Message       string
+	Count         int64
 }
 
 type RequestPoint struct {

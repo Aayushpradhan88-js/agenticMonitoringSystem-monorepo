@@ -226,3 +226,54 @@ export interface TimeSeriesPoint {
   timestamp: string;
   [key: string]: number | string;
 }
+
+export interface AIInsight {
+  id: string;
+  kind: "incident_summary" | "route_tips";
+  status: "pending" | "completed" | "failed";
+  content: string | null;
+  error: string | null;
+  model: string;
+  inputTokens: number | null;
+  outputTokens: number | null;
+  latencyMs: number | null;
+  createdAt: string;
+  completedAt: string | null;
+}
+
+export interface AIInsightResponse {
+  enabled: boolean;
+  insight: AIInsight | null;
+}
+
+export interface LLMModelUsage {
+  projectId: string;
+  projectName: string;
+  system: string;
+  model: string;
+  calls: number;
+  errorRate: number;
+  inputTokens: number;
+  outputTokens: number;
+  avgMs: number;
+  p95Ms: number;
+}
+
+export interface LLMCall {
+  timestamp: string;
+  projectName: string;
+  service: string;
+  traceId: string;
+  system: string;
+  model: string;
+  operation: string;
+  durationMs: number;
+  inputTokens: number | null;
+  outputTokens: number | null;
+  error: boolean;
+}
+
+export interface LLMUsage {
+  models: LLMModelUsage[];
+  calls: LLMCall[];
+}

@@ -24,7 +24,7 @@ export function IncidentsTable({ incidents, isLoading = false }: IncidentsTableP
       accessorKey: "id",
       header: "Incident ID",
       cell: ({ row }) => (
-        <span className="cursor-pointer font-mono text-xs font-bold text-black hover:underline">
+        <span className="cursor-pointer font-mono text-xs font-bold text-foreground hover:underline">
           {row.original.id}
         </span>
       ),
@@ -33,14 +33,14 @@ export function IncidentsTable({ incidents, isLoading = false }: IncidentsTableP
       accessorKey: "projectName",
       header: "Project",
       cell: ({ row }) => (
-        <span className="text-xs font-semibold text-black">{row.original.projectName}</span>
+        <span className="text-xs font-semibold text-foreground">{row.original.projectName}</span>
       ),
     },
     {
       accessorKey: "monitorName",
       header: "Monitor",
       cell: ({ row }) => (
-        <span className="text-xs font-normal text-black">{row.original.monitorName}</span>
+        <span className="text-xs font-normal text-foreground">{row.original.monitorName}</span>
       ),
     },
     {
@@ -48,7 +48,7 @@ export function IncidentsTable({ incidents, isLoading = false }: IncidentsTableP
       header: "Root cause",
       cell: ({ row }) => (
         <span
-          className="block max-w-[280px] truncate text-xs font-medium text-black"
+          className="block max-w-[280px] truncate text-xs font-medium text-foreground"
           title={row.original.cause}
         >
           {row.original.cause}
@@ -61,7 +61,7 @@ export function IncidentsTable({ incidents, isLoading = false }: IncidentsTableP
       cell: ({ row }) => {
         const d = new Date(row.original.startedAt);
         return (
-          <span className="text-xs font-normal whitespace-nowrap text-black">
+          <span className="text-xs font-normal whitespace-nowrap text-foreground">
             {d.toLocaleDateString([], { month: "short", day: "numeric" })}{" "}
             {d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
           </span>
@@ -72,7 +72,7 @@ export function IncidentsTable({ incidents, isLoading = false }: IncidentsTableP
       accessorKey: "duration",
       header: "Duration",
       cell: ({ row }) => (
-        <span className="text-xs font-bold text-black">{row.original.duration}</span>
+        <span className="text-xs font-bold text-foreground">{row.original.duration}</span>
       ),
     },
     {
@@ -100,7 +100,7 @@ export function IncidentsTable({ incidents, isLoading = false }: IncidentsTableP
                     toast.error(errorMessage(err));
                   }
                 }}
-                className="h-7 gap-1 border-[#dde5dd] px-2 text-[11px] font-semibold text-black hover:bg-[#edf4ed]"
+                className="h-7 gap-1 border-border px-2 text-[11px] font-semibold text-foreground hover:bg-accent"
               >
                 <CheckCircle className="size-3 text-[#16a34a]" />
                 Resolve
@@ -110,7 +110,7 @@ export function IncidentsTable({ incidents, isLoading = false }: IncidentsTableP
                 variant="ghost"
                 size="sm"
                 onClick={() => router.push(`/dashboard/incidents/${inc.id}`)}
-                className="size-7 p-0 text-black hover:bg-[#edf4ed]"
+                className="size-7 p-0 text-foreground hover:bg-accent"
                 aria-label="View"
               >
                 <ExternalLink className="size-3.5" />

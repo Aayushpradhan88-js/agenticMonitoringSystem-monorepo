@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Button } from "@/components/ui/button";
 import { Activity, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
@@ -56,30 +56,29 @@ export default function ResetPasswordPage() {
         <div className="flex size-8 items-center justify-center rounded-md bg-[#16a34a] text-white">
           <Activity className="size-5" />
         </div>
-        <span className="text-xl font-black tracking-tight text-black">DP Monitor</span>
+        <span className="text-xl font-black tracking-tight text-foreground">DP Monitor</span>
       </Link>
 
-      <div className="w-full max-w-sm space-y-5 rounded-md border border-[#dde5dd] bg-white p-6">
+      <div className="w-full max-w-sm space-y-5 rounded-md border border-border bg-card p-6">
         <div className="space-y-1 text-center">
-          <h1 className="text-lg font-bold tracking-tight text-black">Set new password</h1>
-          <p className="text-xs font-normal text-black">
+          <h1 className="text-lg font-bold tracking-tight text-foreground">Set new password</h1>
+          <p className="text-xs font-normal text-foreground">
             Enter and confirm your new secure password.
           </p>
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-black">New password</label>
-            <Input
-              type="password"
+            <label className="text-xs font-bold text-foreground">New password</label>
+            <PasswordInput
               placeholder="••••••••"
               {...register("password")}
-              className={`h-8 rounded-md border-[#dde5dd] text-xs font-medium text-black placeholder:text-black ${
+              className={`h-8 rounded-md border-border text-xs font-medium text-foreground placeholder:text-foreground ${
                 errors.password ? "border-l-4 border-l-[#dc2626]" : ""
               }`}
             />
             {errors.password && (
-              <div className="flex items-center gap-1 text-[11px] font-semibold text-black">
+              <div className="flex items-center gap-1 text-[11px] font-semibold text-foreground">
                 <AlertCircle className="size-3 text-[#dc2626]" />
                 <span>{errors.password.message}</span>
               </div>
@@ -87,17 +86,16 @@ export default function ResetPasswordPage() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-black">Confirm new password</label>
-            <Input
-              type="password"
+            <label className="text-xs font-bold text-foreground">Confirm new password</label>
+            <PasswordInput
               placeholder="••••••••"
               {...register("confirmPassword")}
-              className={`h-8 rounded-md border-[#dde5dd] text-xs font-medium text-black placeholder:text-black ${
+              className={`h-8 rounded-md border-border text-xs font-medium text-foreground placeholder:text-foreground ${
                 errors.confirmPassword ? "border-l-4 border-l-[#dc2626]" : ""
               }`}
             />
             {errors.confirmPassword && (
-              <div className="flex items-center gap-1 text-[11px] font-semibold text-black">
+              <div className="flex items-center gap-1 text-[11px] font-semibold text-foreground">
                 <AlertCircle className="size-3 text-[#dc2626]" />
                 <span>{errors.confirmPassword.message}</span>
               </div>
@@ -113,7 +111,7 @@ export default function ResetPasswordPage() {
           </Button>
         </form>
 
-        <div className="border-t border-[#dde5dd] pt-2 text-center text-xs font-medium text-black">
+        <div className="border-t border-border pt-2 text-center text-xs font-medium text-foreground">
           <Link href="/login" className="font-bold underline">
             Back to login
           </Link>

@@ -56,15 +56,15 @@ export function DashboardOverviewClient({
       />
 
       {/* Top card: Outage timeline strip and status legend */}
-      <div className="rounded-md border border-[#dde5dd] bg-white p-4">
-        <div className="flex flex-col justify-between gap-3 border-b border-[#dde5dd] pb-3 sm:flex-row sm:items-center">
+      <div className="border-border bg-card rounded-md border p-4">
+        <div className="border-border flex flex-col justify-between gap-3 border-b pb-3 sm:flex-row sm:items-center">
           <div className="flex items-center gap-2">
             {hasOutage ? (
               <AlertTriangle className="size-4 text-[#dc2626]" />
             ) : (
               <CheckCircle2 className="size-4 text-[#16a34a]" />
             )}
-            <h2 className="text-sm font-bold text-black">
+            <h2 className="text-foreground text-sm font-bold">
               {hasOutage
                 ? `${stats.downMonitors} active service outage detected`
                 : "No outages occurred in the last 24 hours"}
@@ -72,7 +72,7 @@ export function DashboardOverviewClient({
           </div>
 
           {/* Legend: Down, Slow, Up, Paused */}
-          <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-black">
+          <div className="text-foreground flex flex-wrap items-center gap-4 text-xs font-semibold">
             <div className="flex items-center gap-1.5">
               <span className="size-2 rounded-[1px] bg-[#dc2626]" />
               <span>Down</span>
@@ -86,7 +86,7 @@ export function DashboardOverviewClient({
               <span>Up</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="size-2 rounded-[1px] bg-[#374151]" />
+              <span className="size-2 rounded-[1px] bg-neutral-500" />
               <span>Paused</span>
             </div>
           </div>
@@ -94,7 +94,7 @@ export function DashboardOverviewClient({
 
         {/* Outage timeline strip */}
         <div className="mt-3.5 space-y-1.5">
-          <div className="flex h-5 w-full items-center gap-[2px] rounded-sm border border-[#dde5dd] bg-[#f7faf7] p-[2px]">
+          <div className="border-border bg-muted flex h-5 w-full items-center gap-[2px] rounded-sm border p-[2px]">
             {Array.from({ length: 48 }).map((_, i) => {
               // Deterministic strip representation: index 42 slow, index 47 down if hasOutage
               const isDown = hasOutage && (i === 46 || i === 47);
@@ -110,7 +110,7 @@ export function DashboardOverviewClient({
               );
             })}
           </div>
-          <div className="flex items-center justify-between text-[11px] font-medium text-black">
+          <div className="text-foreground flex items-center justify-between text-[11px] font-medium">
             <span>24 hours ago</span>
             <span>12 hours ago</span>
             <span>Now</span>
@@ -118,85 +118,79 @@ export function DashboardOverviewClient({
         </div>
       </div>
 
-      {/* Two-column grid */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Left: One tall chart "API response time by project" with 95th percentile threshold */}
-        <div className="lg:col-span-7">
-          <MetricAreaChart
-            title="API response time by project"
-            infoTooltip="Aggregated 95th percentile latency across edge ingestion probe clusters."
-            data={timeSeries}
-            height={340}
-            unit="ms"
-            threshold={{
-              value: 650,
-              label: "Overall response time 95th percentile = 650.00 ms",
-              color: "#84cc16",
-            }}
-            series={[
-              {
-                key: "responseTime",
-                name: "Response time",
-                color: "#2563eb",
-                unit: "ms",
-              },
-            ]}
-            onDrillDown={(pt) =>
-              toast.info(`Drill down timestamp: ${pt.timestamp} (${pt.responseTime} ms)`)
-            }
-          />
-        </div>
+      {/* Main charts: even 2x2 grid so both columns line up with no gaps */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <MetricAreaChart
+          title="API response time by project"
+          infoTooltip="Aggregated 95th percentile latency across edge ingestion probe clusters."
+          data={timeSeries}
+          height={200}
+          unit="ms"
+          threshold={{
+            value: 650,
+            label: "Overall response time 95th percentile = 650.00 ms",
+            color: "#84cc16",
+          }}
+          series={[
+            {
+              key: "responseTime",
+              name: "Response time",
+              color: "#2563eb",
+              unit: "ms",
+            },
+          ]}
+          onDrillDown={(pt) =>
+            toast.info(`Drill down timestamp: ${pt.timestamp} (${pt.responseTime} ms)`)
+          }
+        />
 
-        {/* Right: Three stacked smaller charts */}
-        <div className="flex flex-col gap-4 lg:col-span-5">
-          <MetricAreaChart
-            title="Error rate"
-            infoTooltip="Percentage of failed requests (HTTP 5xx and probe timeouts)."
-            data={timeSeries}
-            height={90}
-            unit="%"
-            series={[
-              {
-                key: "errorRate",
-                name: "Error rate",
-                color: "#16a34a",
-                unit: "%",
-              },
-            ]}
-          />
+        <MetricAreaChart
+          title="Error rate"
+          infoTooltip="Percentage of failed requests (HTTP 5xx and probe timeouts)."
+          data={timeSeries}
+          height={200}
+          unit="%"
+          series={[
+            {
+              key: "errorRate",
+              name: "Error rate",
+              color: "#16a34a",
+              unit: "%",
+            },
+          ]}
+        />
 
-          <MetricAreaChart
-            title="Request throughput"
-            infoTooltip="Inbound requests processed per minute."
-            data={timeSeries}
-            height={90}
-            unit="req/m"
-            series={[
-              {
-                key: "throughput",
-                name: "Requests",
-                color: "#0ea5e9",
-                unit: "req/m",
-              },
-            ]}
-          />
+        <MetricAreaChart
+          title="Request throughput"
+          infoTooltip="Inbound requests processed per minute."
+          data={timeSeries}
+          height={200}
+          unit="req/m"
+          series={[
+            {
+              key: "throughput",
+              name: "Requests",
+              color: "#0ea5e9",
+              unit: "req/m",
+            },
+          ]}
+        />
 
-          <MetricAreaChart
-            title="Data throughput"
-            infoTooltip="Payload transmission rate across edge nodes."
-            data={timeSeries}
-            height={90}
-            unit="KB/s"
-            series={[
-              {
-                key: "dataThroughput",
-                name: "Payload",
-                color: "#2563eb",
-                unit: "KB/s",
-              },
-            ]}
-          />
-        </div>
+        <MetricAreaChart
+          title="Data throughput"
+          infoTooltip="Payload transmission rate across edge nodes."
+          data={timeSeries}
+          height={200}
+          unit="KB/s"
+          series={[
+            {
+              key: "dataThroughput",
+              name: "Payload",
+              color: "#2563eb",
+              unit: "KB/s",
+            },
+          ]}
+        />
       </div>
 
       {/* Two side-by-side 'No data' capable cards */}
@@ -264,7 +258,7 @@ export function DashboardOverviewClient({
       {/* Monitors Table */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-bold tracking-tight text-black">Monitors</h2>
+          <h2 className="text-foreground text-base font-bold tracking-tight">Monitors</h2>
         </div>
         <MonitorsTable monitors={monitors} projectOptions={projectOptions} />
       </div>
@@ -272,7 +266,7 @@ export function DashboardOverviewClient({
       {/* Recent Incidents Table */}
       <div className="space-y-3 pt-2">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-bold tracking-tight text-black">Recent incidents</h2>
+          <h2 className="text-foreground text-base font-bold tracking-tight">Recent incidents</h2>
         </div>
         <IncidentsTable incidents={incidents} />
       </div>

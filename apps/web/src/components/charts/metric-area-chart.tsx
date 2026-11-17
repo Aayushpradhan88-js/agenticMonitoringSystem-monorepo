@@ -12,7 +12,7 @@ import {
   ReferenceLine,
 } from "recharts";
 import { ChartCard } from "./chart-card";
-import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingSpinner } from "@/components/shared/loading-spinner";
 import { TimeSeriesPoint } from "@/types";
 
 export interface ChartSeries {
@@ -58,9 +58,8 @@ export function MetricAreaChart({
   if (isLoading) {
     return (
       <ChartCard title={title} infoTooltip={infoTooltip} className={className}>
-        <div className="space-y-3 py-6" style={{ height }}>
-          <Skeleton className="h-6 w-1/3 rounded-md bg-[#edf4ed]" />
-          <Skeleton className="h-full w-full rounded-md bg-[#edf4ed]" />
+        <div className="flex items-center justify-center" style={{ height }}>
+          <LoadingSpinner />
         </div>
       </ChartCard>
     );
@@ -72,7 +71,7 @@ export function MetricAreaChart({
     <ChartCard title={title} infoTooltip={infoTooltip} className={className} noData={noData}>
       <div className="flex w-full flex-col">
         {threshold && (
-          <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-black">
+          <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-foreground">
             <span
               className="inline-block size-2 rounded-[1px]"
               style={{ backgroundColor: threshold.color || "#84cc16" }}
@@ -106,41 +105,41 @@ export function MetricAreaChart({
                 })}
               </defs>
 
-              <CartesianGrid strokeDasharray="3 3" stroke="#dde5dd" vertical={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
 
               <XAxis
                 dataKey="timestamp"
                 axisLine={false}
                 tickLine={false}
-                tick={{ fill: "#000000", fontSize: 11, fontFamily: "Satoshi", fontWeight: 500 }}
+                tick={{ fill: "currentColor", fontSize: 11, fontWeight: 500 }}
                 dy={6}
               />
 
               <YAxis
                 axisLine={false}
                 tickLine={false}
-                tick={{ fill: "#000000", fontSize: 11, fontFamily: "Satoshi", fontWeight: 500 }}
+                tick={{ fill: "currentColor", fontSize: 11, fontWeight: 500 }}
                 tickFormatter={(val) => `${val}${unit ? ` ${unit}` : ""}`}
               />
 
               <Tooltip
                 cursor={{
-                  stroke: "#000000",
+                  stroke: "currentColor",
                   strokeWidth: 1,
                   strokeDasharray: "4 4",
                 }}
                 content={({ active, payload, label }) => {
                   if (!active || !payload?.length) return null;
                   return (
-                    <div className="rounded-md border border-[#dde5dd] bg-white p-2.5 font-sans text-xs shadow-none">
-                      <div className="mb-1.5 border-b border-[#dde5dd] pb-1 font-bold text-black">
+                    <div className="rounded-md border border-border bg-card p-2.5 font-sans text-xs shadow-none">
+                      <div className="mb-1.5 border-b border-border pb-1 font-bold text-foreground">
                         {label}
                       </div>
                       <div className="space-y-1">
                         {payload.map((item, i) => (
                           <div
                             key={i}
-                            className="flex items-center justify-between gap-4 font-medium text-black"
+                            className="flex items-center justify-between gap-4 font-medium text-foreground"
                           >
                             <span className="flex items-center gap-1.5">
                               <span
@@ -149,13 +148,13 @@ export function MetricAreaChart({
                               />
                               <span>{item.name}:</span>
                             </span>
-                            <span className="font-bold text-black">
+                            <span className="font-bold text-foreground">
                               {item.value} {unit}
                             </span>
                           </div>
                         ))}
                       </div>
-                      <div className="mt-2 border-t border-[#dde5dd] pt-1 text-[10px] font-semibold text-black">
+                      <div className="mt-2 border-t border-border pt-1 text-[11px] font-semibold text-foreground">
                         Click to drill down
                       </div>
                     </div>
@@ -185,7 +184,7 @@ export function MetricAreaChart({
                     strokeWidth={2}
                     fill={`url(#fill-${s.key})`}
                     dot={{ r: 2.5, fill: color, strokeWidth: 0 }}
-                    activeDot={{ r: 4, fill: color, stroke: "#ffffff", strokeWidth: 1 }}
+                    activeDot={{ r: 4, fill: color, stroke: "var(--card)", strokeWidth: 1 }}
                   />
                 );
               })}
@@ -195,13 +194,13 @@ export function MetricAreaChart({
 
         {/* Legend */}
         {series.length > 0 && (
-          <div className="mt-3 flex flex-wrap items-center justify-center gap-4 border-t border-[#dde5dd] pt-2">
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-4 border-t border-border pt-2">
             {series.map((s, idx) => {
               const color = s.color || (idx === 0 ? "#2563eb" : idx === 1 ? "#0ea5e9" : "#16a34a");
               return (
                 <div
                   key={s.key}
-                  className="flex items-center gap-1.5 text-xs font-semibold text-black"
+                  className="flex items-center gap-1.5 text-xs font-semibold text-foreground"
                 >
                   <span className="size-2 rounded-[1px]" style={{ backgroundColor: color }} />
                   <span>{s.name}</span>

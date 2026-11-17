@@ -48,20 +48,20 @@ export default function ForgotPasswordPage() {
         <div className="flex size-8 items-center justify-center rounded-md bg-[#16a34a] text-white">
           <Activity className="size-5" />
         </div>
-        <span className="text-xl font-black tracking-tight text-black">DP Monitor</span>
+        <span className="text-xl font-black tracking-tight text-foreground">DP Monitor</span>
       </Link>
 
-      <div className="w-full max-w-sm space-y-5 rounded-md border border-[#dde5dd] bg-white p-6">
+      <div className="w-full max-w-sm space-y-5 rounded-md border border-border bg-card p-6">
         <div className="space-y-1 text-center">
-          <h1 className="text-lg font-bold tracking-tight text-black">Reset password</h1>
-          <p className="text-xs font-normal text-black">
+          <h1 className="text-lg font-bold tracking-tight text-foreground">Reset password</h1>
+          <p className="text-xs font-normal text-foreground">
             Enter your email to receive recovery instructions.
           </p>
         </div>
 
         {sent ? (
           <div className="space-y-4">
-            <div className="rounded-md border border-[#dde5dd] bg-[#edf7ed] p-3 text-xs font-medium text-black">
+            <div className="rounded-md border border-border bg-green-600/15 p-3 text-xs font-medium text-foreground">
               Check your inbox for a password reset email link.
             </div>
             <Link href="/reset-password">
@@ -73,17 +73,17 @@ export default function ForgotPasswordPage() {
         ) : (
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-black">Email address</label>
+              <label className="text-xs font-bold text-foreground">Email address</label>
               <Input
                 type="email"
                 placeholder="you@digitalpathshala.org"
                 {...register("email")}
-                className={`h-8 rounded-md border-[#dde5dd] text-xs font-medium text-black placeholder:text-black ${
+                className={`h-8 rounded-md border-border text-xs font-medium text-foreground placeholder:text-foreground ${
                   errors.email ? "border-l-4 border-l-[#dc2626]" : ""
                 }`}
               />
               {errors.email && (
-                <div className="flex items-center gap-1 text-[11px] font-semibold text-black">
+                <div className="flex items-center gap-1 text-[11px] font-semibold text-foreground">
                   <AlertCircle className="size-3 text-[#dc2626]" />
                   <span>{errors.email.message}</span>
                 </div>
@@ -100,10 +100,10 @@ export default function ForgotPasswordPage() {
           </form>
         )}
 
-        <div className="border-t border-[#dde5dd] pt-2 text-center text-xs font-medium text-black">
+        <div className="border-t border-border pt-2 text-center text-xs font-medium text-foreground">
           <Link
             href="/login"
-            className="inline-flex items-center gap-1 font-semibold text-black hover:underline"
+            className="inline-flex items-center gap-1 font-semibold text-foreground hover:underline"
           >
             <ArrowLeft className="size-3" />
             <span>Back to login</span>

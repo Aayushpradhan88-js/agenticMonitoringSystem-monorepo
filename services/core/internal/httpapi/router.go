@@ -4,6 +4,7 @@ package httpapi
 import (
 	"log/slog"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/go-chi/chi/v5"
@@ -11,6 +12,7 @@ import (
 	"github.com/go-chi/cors"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/Aayushpradhan88-js/dp-internal-24x7/services/core/internal/ai"
 	"github.com/Aayushpradhan88-js/dp-internal-24x7/services/core/internal/alert"
 	"github.com/Aayushpradhan88-js/dp-internal-24x7/services/core/internal/config"
 	"github.com/Aayushpradhan88-js/dp-internal-24x7/services/core/internal/db"
@@ -32,6 +34,7 @@ type Server struct {
 	incidents *incident.Service // incident lifecycle shared with the worker
 	notifier  *alert.Notifier   // channel test messages
 	mail      *mail.Sender      // invitation and password reset emails
+	ai        *ai.Service       // queues incident summaries and route tips
 }
 
 // NewServer is called once from cmd/api with dependencies created at startup.
@@ -45,6 +48,7 @@ func NewServer(cfg config.Config, log *slog.Logger, pool *pgxpool.Pool) *Server 
 		incidents: incident.NewService(pool, notifier, log),
 		notifier:  notifier,
 		mail:      mailer,
+		ai:        ai.New(cfg, pool, store, log),
 	}
 }
 
@@ -57,13 +61,31 @@ func (s *Server) Routes() http.Handler {
 	r.Use(middleware.RealIP)
 	r.Use(requestLogger(s.log))
 	r.Use(recoverer(s.log))
-	r.Use(cors.Handler(cors.Options{
+	dashboardCORS := cors.Handler(cors.Options{
 		AllowedOrigins:   s.cfg.CORSOrigins,
 		AllowedMethods:   []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
 		AllowedHeaders:   []string{"Accept", "Authorization", "Content-Type", "Content-Encoding", "X-Request-ID", "X-DP-Key"},
 		AllowCredentials: true,
 		MaxAge:           300,
-	}))
+	})
+	// Browser SDKs post telemetry from customer sites on any origin. Ingest is
+	// authenticated by API key, never by cookie, so it allows any origin without credentials.
+	ingestCORS := cors.Handler(cors.Options{
+		AllowedOrigins: []string{"*"},
+		AllowedMethods: []string{"POST", "OPTIONS"},
+		AllowedHeaders: []string{"Content-Type", "Content-Encoding", "Authorization", "X-DP-Key"},
+		MaxAge:         3600,
+	})
+	r.Use(func(next http.Handler) http.Handler {
+		dash, ing := dashboardCORS(next), ingestCORS(next)
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if strings.HasPrefix(r.URL.Path, "/otlp/") {
+				ing.ServeHTTP(w, r)
+				return
+			}
+			dash.ServeHTTP(w, r)
+		})
+	})
 
 	// Probes stay outside the timeout and auth stack.
 	r.Get("/healthz", s.handleHealth)
@@ -162,6 +184,8 @@ func (s *Server) Routes() http.Handler {
 					r.Post("/{id}/acknowledge", s.handleAcknowledgeIncident)
 					r.Post("/{id}/resolve", s.handleResolveIncident)
 					r.Post("/{id}/comments", s.handleCommentIncident)
+					r.Get("/{id}/ai-summary", s.handleGetIncidentSummary)
+					r.Post("/{id}/ai-summary", s.handleQueueIncidentSummary)
 				})
 
 				r.Route("/errors", func(r chi.Router) {
@@ -179,6 +203,8 @@ func (s *Server) Routes() http.Handler {
 					r.Get("/routes", s.handleSlowRoutes)
 					r.Get("/queries", s.handleSlowQueries)
 					r.Get("/timeseries", s.handlePerformanceTimeSeries)
+					r.Get("/tips", s.handleGetRouteTips)
+					r.Post("/tips", s.handleQueueRouteTips)
 				})
 
 				r.Route("/alert-rules", func(r chi.Router) {
@@ -197,6 +223,7 @@ func (s *Server) Routes() http.Handler {
 					r.Post("/{id}/test", s.handleTestChannel)
 				})
 
+				r.Get("/llm/usage", s.handleLLMUsage)
 				r.Get("/alert-logs", s.handleListAlertLogs)
 				r.With(requireRole("admin")).Get("/audit-logs", s.handleListAuditLogs)
 			})

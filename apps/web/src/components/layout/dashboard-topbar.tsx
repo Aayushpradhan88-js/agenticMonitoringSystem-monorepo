@@ -70,19 +70,19 @@ export function DashboardTopbar({ projects, user }: DashboardTopbarProps) {
   };
 
   return (
-    <header className="sticky top-0 z-40 flex h-14 w-full items-center justify-between border-b border-[#dde5dd] bg-white px-4">
+    <header className="sticky top-0 z-40 flex h-14 w-full items-center justify-between border-b border-border bg-card px-4">
       {/* Mobile hamburger & Sheet */}
       <div className="flex items-center gap-2">
         <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
           <SheetTrigger
-            className="flex size-8 cursor-pointer items-center justify-center rounded-md border border-[#dde5dd] text-black md:hidden"
+            className="flex size-8 cursor-pointer items-center justify-center rounded-md border border-border text-foreground md:hidden"
             aria-label="Open navigation menu"
           >
             <Menu className="size-4" />
           </SheetTrigger>
           <SheetContent
             side="left"
-            className="w-56 border-r border-[#dde5dd] bg-white p-0 shadow-none"
+            className="w-56 border-r border-border bg-card p-0 shadow-none"
           >
             <DashboardSidebar onNavClick={() => setMobileOpen(false)} />
           </SheetContent>
@@ -90,23 +90,23 @@ export function DashboardTopbar({ projects, user }: DashboardTopbarProps) {
 
         {/* Project Selector Dropdown */}
         <div className="flex items-center gap-1.5">
-          <FolderKanban className="hidden size-4 shrink-0 text-black sm:block" />
+          <FolderKanban className="hidden size-4 shrink-0 text-foreground sm:block" />
           <Select
             value={selectedProject}
             onValueChange={(val: string | null) => setParams({ project: val ?? "all" })}
           >
-            <SelectTrigger className="h-8 max-w-[200px] min-w-[140px] rounded-md border-[#dde5dd] bg-white text-xs font-semibold text-black">
+            <SelectTrigger className="h-8 max-w-[200px] min-w-[140px] rounded-md border-border bg-card text-xs font-semibold text-foreground">
               <SelectValue placeholder="All projects" />
             </SelectTrigger>
-            <SelectContent className="rounded-md border-[#dde5dd] bg-white text-xs text-black shadow-none">
-              <SelectItem value="all" className="text-xs font-semibold text-black">
+            <SelectContent className="rounded-md border-border bg-card text-xs text-foreground shadow-none">
+              <SelectItem value="all" className="text-xs font-semibold text-foreground">
                 All projects
               </SelectItem>
               {projects.map((proj) => (
                 <SelectItem
                   key={proj.id}
                   value={proj.id}
-                  className="text-xs font-semibold text-black"
+                  className="text-xs font-semibold text-foreground"
                 >
                   {proj.name}
                 </SelectItem>
@@ -117,28 +117,28 @@ export function DashboardTopbar({ projects, user }: DashboardTopbarProps) {
 
         {/* Time Range Selector */}
         <div className="flex items-center gap-1.5">
-          <Clock className="hidden size-4 shrink-0 text-black sm:block" />
+          <Clock className="hidden size-4 shrink-0 text-foreground sm:block" />
           <Select
             value={selectedRange}
             onValueChange={(val: string | null) => setParams({ range: val ?? "24h" })}
           >
-            <SelectTrigger className="h-8 w-[125px] rounded-md border-[#dde5dd] bg-white text-xs font-semibold text-black">
+            <SelectTrigger className="h-8 w-[125px] rounded-md border-border bg-card text-xs font-semibold text-foreground">
               <SelectValue placeholder="24 hours" />
             </SelectTrigger>
-            <SelectContent className="rounded-md border-[#dde5dd] bg-white text-xs text-black shadow-none">
-              <SelectItem value="15m" className="text-xs font-semibold text-black">
+            <SelectContent className="rounded-md border-border bg-card text-xs text-foreground shadow-none">
+              <SelectItem value="15m" className="text-xs font-semibold text-foreground">
                 Last 15 minutes
               </SelectItem>
-              <SelectItem value="1h" className="text-xs font-semibold text-black">
+              <SelectItem value="1h" className="text-xs font-semibold text-foreground">
                 Last 1 hour
               </SelectItem>
-              <SelectItem value="24h" className="text-xs font-semibold text-black">
+              <SelectItem value="24h" className="text-xs font-semibold text-foreground">
                 Last 24 hours
               </SelectItem>
-              <SelectItem value="7d" className="text-xs font-semibold text-black">
+              <SelectItem value="7d" className="text-xs font-semibold text-foreground">
                 Last 7 days
               </SelectItem>
-              <SelectItem value="30d" className="text-xs font-semibold text-black">
+              <SelectItem value="30d" className="text-xs font-semibold text-foreground">
                 Last 30 days
               </SelectItem>
             </SelectContent>
@@ -152,11 +152,11 @@ export function DashboardTopbar({ projects, user }: DashboardTopbarProps) {
           variant="outline"
           size="sm"
           onClick={handleRefresh}
-          className="h-8 gap-1.5 rounded-md border-[#dde5dd] px-2.5 text-xs font-semibold text-black hover:bg-[#edf4ed]"
+          className="h-8 gap-1.5 rounded-md border-border px-2.5 text-xs font-semibold text-foreground hover:bg-accent"
           aria-label="Refresh data"
         >
           <RotateCw
-            className={`size-3.5 text-black ${isRefreshing ? "animate-spin text-[#16a34a]" : ""}`}
+            className={`size-3.5 text-foreground ${isRefreshing ? "animate-spin text-[#16a34a]" : ""}`}
           />
           <span className="hidden sm:inline">Refresh</span>
         </Button>
@@ -171,30 +171,30 @@ export function DashboardTopbar({ projects, user }: DashboardTopbarProps) {
           </DropdownMenuTrigger>
           <DropdownMenuContent
             align="end"
-            className="w-48 rounded-md border border-[#dde5dd] bg-white p-1 text-xs shadow-none"
+            className="w-48 rounded-md border border-border bg-card p-1 text-xs shadow-none"
           >
-            <div className="mb-1 border-b border-[#dde5dd] px-2 py-1.5">
-              <p className="text-xs font-bold text-black">{user.name}</p>
-              <p className="text-[11px] font-normal text-black">{user.email}</p>
+            <div className="mb-1 border-b border-border px-2 py-1.5">
+              <p className="text-xs font-bold text-foreground">{user.name}</p>
+              <p className="text-[11px] font-normal text-foreground">{user.email}</p>
             </div>
             <DropdownMenuItem
               onClick={() => router.push("/dashboard/settings")}
-              className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-black hover:bg-[#edf4ed]"
+              className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-foreground hover:bg-accent"
             >
               <User className="size-3.5" />
               <span>Profile</span>
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={() => router.push("/dashboard/settings")}
-              className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-black hover:bg-[#edf4ed]"
+              className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-foreground hover:bg-accent"
             >
               <SettingsIcon className="size-3.5" />
               <span>Settings</span>
             </DropdownMenuItem>
-            <DropdownMenuSeparator className="bg-[#dde5dd]" />
+            <DropdownMenuSeparator className="bg-border" />
             <DropdownMenuItem
               onClick={handleLogout}
-              className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#dc2626] hover:bg-[#fee2e2]"
+              className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#dc2626] hover:bg-red-500/15"
             >
               <LogOut className="size-3.5" />
               <span>Log out</span>

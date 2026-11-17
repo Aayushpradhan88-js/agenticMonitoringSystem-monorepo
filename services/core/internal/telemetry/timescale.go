@@ -344,3 +344,106 @@ func deref(p *float64) float64 {
 	}
 	return *p
 }
+
+func (t *Timescale) RouteProfile(ctx context.Context, orgID, projectID uuid.UUID, method, route string, since time.Time) (*RouteProfile, error) {
+	var p RouteProfile
+	var p50, p95, p99 *float64
+	err := t.pool.QueryRow(ctx, `
+		SELECT coalesce(mode() WITHIN GROUP (ORDER BY service_name), ''), count(*), count(*) FILTER (WHERE status_code = 'error'),
+		       percentile_cont(0.5) WITHIN GROUP (ORDER BY duration_ms),
+		       percentile_cont(0.95) WITHIN GROUP (ORDER BY duration_ms),
+		       percentile_cont(0.99) WITHIN GROUP (ORDER BY duration_ms)
+		FROM spans
+		WHERE organization_id = $1 AND project_id = $2 AND ts >= $3 AND kind = 'server'
+		  AND http_route = $4 AND coalesce(http_method, '') = $5`,
+		orgID, projectID, since, route, method).Scan(&p.Service, &p.Requests, &p.Errors, &p50, &p95, &p99)
+	if err != nil {
+		return nil, err
+	}
+	if p.Requests == 0 {
+		return nil, nil
+	}
+	p.P50, p.P95, p.P99 = deref(p50), deref(p95), deref(p99)
+
+	// Children of the 20 slowest requests: where the time actually goes.
+	rows, err := t.pool.Query(ctx, `
+		WITH slow AS (
+		    SELECT trace_id FROM spans
+		    WHERE organization_id = $1 AND project_id = $2 AND ts >= $3 AND kind = 'server'
+		      AND http_route = $4 AND coalesce(http_method, '') = $5
+		    ORDER BY duration_ms DESC
+		    LIMIT 20
+		)
+		SELECT s.name, s.kind, s.db_statement, avg(s.duration_ms), count(*)
+		FROM spans s
+		WHERE s.organization_id = $1 AND s.project_id = $2 AND s.ts >= $3
+		  AND s.trace_id IN (SELECT trace_id FROM slow) AND s.kind <> 'server'
+		GROUP BY s.name, s.kind, s.db_statement
+		ORDER BY sum(s.duration_ms) DESC
+		LIMIT 15`, orgID, projectID, since, route, method)
+	if err != nil {
+		return nil, err
+	}
+	p.Children, err = pgx.CollectRows(rows, func(r pgx.CollectableRow) (ChildStat, error) {
+		var c ChildStat
+		return c, r.Scan(&c.Name, &c.Kind, &c.DBStatement, &c.AvgMs, &c.Count)
+	})
+	return &p, err
+}
+
+func (t *Timescale) TopErrors(ctx context.Context, orgID, projectID uuid.UUID, from, to time.Time, limit int) ([]ErrorCount, error) {
+	rows, err := t.pool.Query(ctx, `
+		SELECT error_group_id, min(exception_type), min(message), count(*)
+		FROM error_events
+		WHERE organization_id = $1 AND project_id = $2 AND ts >= $3 AND ts < $4
+		GROUP BY error_group_id
+		ORDER BY count(*) DESC
+		LIMIT $5`, orgID, projectID, from, to, limit)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, func(r pgx.CollectableRow) (ErrorCount, error) {
+		var e ErrorCount
+		return e, r.Scan(&e.GroupID, &e.ExceptionType, &e.Message, &e.Count)
+	})
+}
+
+// llmSpans selects GenAI spans; tokens use the current semconv names with the older ones as fallback.
+const llmSpans = `
+	SELECT ts, project_id, service_name, trace_id, duration_ms, status_code = 'error' AS failed,
+	       coalesce(attributes->>'gen_ai.provider.name', attributes->>'gen_ai.system', '') AS system,
+	       coalesce(attributes->>'gen_ai.request.model', attributes->>'gen_ai.response.model', '') AS model,
+	       coalesce(attributes->>'gen_ai.operation.name', '') AS operation,
+	       coalesce(attributes->>'gen_ai.usage.input_tokens', attributes->>'gen_ai.usage.prompt_tokens')::bigint AS input_tokens,
+	       coalesce(attributes->>'gen_ai.usage.output_tokens', attributes->>'gen_ai.usage.completion_tokens')::bigint AS output_tokens
+	FROM spans
+	WHERE organization_id = $1 AND ($2::uuid IS NULL OR project_id = $2) AND ts >= $3
+	  AND (attributes ? 'gen_ai.request.model' OR attributes ? 'gen_ai.response.model')`
+
+func (t *Timescale) LLMModels(ctx context.Context, orgID uuid.UUID, projectID *uuid.UUID, since time.Time) ([]LLMModelStat, error) {
+	rows, err := t.pool.Query(ctx, `
+		SELECT project_id, system, model, count(*), count(*) FILTER (WHERE failed),
+		       coalesce(sum(input_tokens), 0)::bigint, coalesce(sum(output_tokens), 0)::bigint,
+		       avg(duration_ms), percentile_cont(0.95) WITHIN GROUP (ORDER BY duration_ms)
+		FROM (`+llmSpans+`) s
+		GROUP BY project_id, system, model
+		ORDER BY count(*) DESC`, orgID, projectID, since)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, func(r pgx.CollectableRow) (LLMModelStat, error) {
+		var m LLMModelStat
+		return m, r.Scan(&m.ProjectID, &m.System, &m.Model, &m.Calls, &m.Errors, &m.InputTokens, &m.OutputTokens, &m.AvgMs, &m.P95Ms)
+	})
+}
+
+func (t *Timescale) LLMCalls(ctx context.Context, orgID uuid.UUID, projectID *uuid.UUID, since time.Time, limit int) ([]LLMCall, error) {
+	rows, err := t.pool.Query(ctx, llmSpans+` ORDER BY ts DESC LIMIT $4`, orgID, projectID, since, limit)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, func(r pgx.CollectableRow) (LLMCall, error) {
+		var c LLMCall
+		return c, r.Scan(&c.Ts, &c.ProjectID, &c.Service, &c.TraceID, &c.DurationMs, &c.Error, &c.System, &c.Model, &c.Operation, &c.InputTokens, &c.OutputTokens)
+	})
+}

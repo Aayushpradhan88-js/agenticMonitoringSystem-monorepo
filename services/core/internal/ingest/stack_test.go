@@ -58,3 +58,18 @@ func TestFingerprintWithoutStackNormalizesMessage(t *testing.T) {
 		t.Error("numbers and hex ids should be normalized away")
 	}
 }
+
+func TestIsInAppGoStdlib(t *testing.T) {
+	for file, want := range map[string]bool{
+		"/usr/local/go/src/net/http/server.go":       false,
+		"C:/Program Files/Go/src/net/http/server.go": false,
+		`C:\Program Files\Go\src\runtime\panic.go`:   false,
+		"/root/go/pkg/mod/github.com/x/y@v1/y.go":    false,
+		"C:/Users/dev/app/handlers/users.go":         true,
+		"/app/cmd/api/main.go":                       true,
+	} {
+		if got := isInApp(file); got != want {
+			t.Errorf("isInApp(%q) = %v, want %v", file, got, want)
+		}
+	}
+}

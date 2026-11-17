@@ -34,7 +34,7 @@ export function StatCard({
       case "amber":
         return "bg-[#d97706]";
       case "neutral":
-        return "bg-[#374151]";
+        return "bg-neutral-500";
       default:
         return null;
     }
@@ -44,18 +44,18 @@ export function StatCard({
 
   return (
     <div
-      className={cn("rounded-md border border-[#dde5dd] bg-white p-4 transition-colors", className)}
+      className={cn("rounded-md border border-border bg-card p-4 transition-colors", className)}
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5">
           {dot && <span className={cn("size-2 rounded-[1px]", dot)} />}
-          <span className="text-xs font-semibold tracking-wider text-black uppercase">{label}</span>
+          <span className="text-xs font-semibold tracking-wider text-foreground uppercase">{label}</span>
         </div>
-        {icon && <div className="shrink-0 text-black">{icon}</div>}
+        {icon && <div className="shrink-0 text-foreground">{icon}</div>}
       </div>
 
       <div className="mt-2.5 flex items-baseline gap-2">
-        <span className="text-2xl font-black tracking-tight text-black">{value}</span>
+        <span className="text-2xl font-black tracking-tight text-foreground">{value}</span>
         {trend && (
           <span
             className={cn("text-xs font-bold", trend.isGood ? "text-[#16a34a]" : "text-[#dc2626]")}
@@ -66,7 +66,7 @@ export function StatCard({
       </div>
 
       {description && (
-        <p className="mt-1 text-xs leading-snug font-normal text-black">{description}</p>
+        <p className="mt-1 text-xs leading-snug font-normal text-foreground">{description}</p>
       )}
     </div>
   );

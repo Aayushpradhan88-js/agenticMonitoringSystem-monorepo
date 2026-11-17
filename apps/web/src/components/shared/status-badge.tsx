@@ -32,86 +32,86 @@ const statusConfig: Record<
   up: {
     label: "Up",
     dotColor: "bg-[#16a34a]",
-    bgClass: "bg-[#edf7ed]",
-    borderClass: "border-[#bbf7d0]",
+    bgClass: "bg-green-600/15",
+    borderClass: "border-green-600/40",
   },
   healthy: {
     label: "Healthy",
     dotColor: "bg-[#16a34a]",
-    bgClass: "bg-[#edf7ed]",
-    borderClass: "border-[#bbf7d0]",
+    bgClass: "bg-green-600/15",
+    borderClass: "border-green-600/40",
   },
   resolved: {
     label: "Resolved",
     dotColor: "bg-[#16a34a]",
-    bgClass: "bg-[#edf7ed]",
-    borderClass: "border-[#bbf7d0]",
+    bgClass: "bg-green-600/15",
+    borderClass: "border-green-600/40",
   },
   sent: {
     label: "Sent",
     dotColor: "bg-[#16a34a]",
-    bgClass: "bg-[#edf7ed]",
-    borderClass: "border-[#bbf7d0]",
+    bgClass: "bg-green-600/15",
+    borderClass: "border-green-600/40",
   },
   active: {
     label: "Active",
     dotColor: "bg-[#16a34a]",
-    bgClass: "bg-[#edf7ed]",
-    borderClass: "border-[#bbf7d0]",
+    bgClass: "bg-green-600/15",
+    borderClass: "border-green-600/40",
   },
   slow: {
     label: "Slow",
     dotColor: "bg-[#d97706]",
-    bgClass: "bg-[#fef9c3]",
-    borderClass: "border-[#fde047]",
+    bgClass: "bg-yellow-400/20",
+    borderClass: "border-yellow-500/50",
   },
   degraded: {
     label: "Degraded",
     dotColor: "bg-[#d97706]",
-    bgClass: "bg-[#fef9c3]",
-    borderClass: "border-[#fde047]",
+    bgClass: "bg-yellow-400/20",
+    borderClass: "border-yellow-500/50",
   },
   unverified: {
     label: "Unverified",
     dotColor: "bg-[#d97706]",
-    bgClass: "bg-[#fef9c3]",
-    borderClass: "border-[#fde047]",
+    bgClass: "bg-yellow-400/20",
+    borderClass: "border-yellow-500/50",
   },
   down: {
     label: "Down",
     dotColor: "bg-[#dc2626]",
-    bgClass: "bg-[#fee2e2]",
-    borderClass: "border-[#fca5a5]",
+    bgClass: "bg-red-500/15",
+    borderClass: "border-red-500/40",
   },
   open: {
     label: "Open",
     dotColor: "bg-[#dc2626]",
-    bgClass: "bg-[#fee2e2]",
-    borderClass: "border-[#fca5a5]",
+    bgClass: "bg-red-500/15",
+    borderClass: "border-red-500/40",
   },
   unresolved: {
     label: "Unresolved",
     dotColor: "bg-[#dc2626]",
-    bgClass: "bg-[#fee2e2]",
-    borderClass: "border-[#fca5a5]",
+    bgClass: "bg-red-500/15",
+    borderClass: "border-red-500/40",
   },
   failed: {
     label: "Failed",
     dotColor: "bg-[#dc2626]",
-    bgClass: "bg-[#fee2e2]",
-    borderClass: "border-[#fca5a5]",
+    bgClass: "bg-red-500/15",
+    borderClass: "border-red-500/40",
   },
   paused: {
     label: "Paused",
-    dotColor: "bg-[#374151]",
-    bgClass: "bg-[#f3f4f6]",
-    borderClass: "border-[#e5e7eb]",
+    dotColor: "bg-neutral-500",
+    bgClass: "bg-muted",
+    borderClass: "border-border",
   },
   ignored: {
     label: "Ignored",
-    dotColor: "bg-[#374151]",
-    bgClass: "bg-[#f3f4f6]",
-    borderClass: "border-[#e5e7eb]",
+    dotColor: "bg-neutral-500",
+    bgClass: "bg-muted",
+    borderClass: "border-border",
   },
 };
 
@@ -119,9 +119,9 @@ export function StatusBadge({ status, label, variant = "pill", className }: Stat
   const normKey = status.toLowerCase();
   const conf = statusConfig[normKey] || {
     label: status,
-    dotColor: "bg-[#374151]",
-    bgClass: "bg-[#f3f4f6]",
-    borderClass: "border-[#e5e7eb]",
+    dotColor: "bg-neutral-500",
+    bgClass: "bg-muted",
+    borderClass: "border-border",
   };
 
   const displayLabel = label || conf.label;
@@ -129,7 +129,7 @@ export function StatusBadge({ status, label, variant = "pill", className }: Stat
   if (variant === "dot") {
     return (
       <span
-        className={cn("inline-flex items-center gap-1.5 text-xs font-medium text-black", className)}
+        className={cn("inline-flex items-center gap-1.5 text-xs font-medium text-foreground", className)}
       >
         <span className={cn("size-2 shrink-0 rounded-[1px]", conf.dotColor)} />
         <span>{displayLabel}</span>
@@ -140,7 +140,7 @@ export function StatusBadge({ status, label, variant = "pill", className }: Stat
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-semibold tracking-tight text-black",
+        "inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-semibold tracking-tight text-foreground",
         conf.bgClass,
         conf.borderClass,
         className,

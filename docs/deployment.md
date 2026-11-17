@@ -45,7 +45,8 @@ Fill in:
 - `DOMAIN` and `ACME_EMAIL`.
 - `POSTGRES_PASSWORD`: generate with `openssl rand -hex 24`.
 - `SESSION_SECRET`: generate with `openssl rand -hex 32`.
-- The `SMTP_*` settings for your mail provider.
+- The `SMTP_*` settings for your mail provider, including `SMTP_USERNAME` and `SMTP_PASSWORD` if it requires login.
+- `AI_SERVICE_TOKEN`: generate with `openssl rand -hex 24`. Pick `OLLAMA_MODEL` to fit the server's RAM (see the comments in the file).
 
 ## 4. Start
 
@@ -63,6 +64,19 @@ curl https://YOUR_DOMAIN/readyz      # {"database":"up","status":"ready"}
 ```
 
 Then open `https://YOUR_DOMAIN/login` in a browser.
+
+### AI model (once)
+
+Ollama starts with no model. Pull the one set in `OLLAMA_MODEL`. The download is several GB:
+
+```bash
+docker compose -f docker-compose.prod.yml --env-file .env.production exec ollama ollama pull qwen2.5:3b
+docker compose -f docker-compose.prod.yml --env-file .env.production exec ai \
+  python -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8000/healthz').read())"
+# {"status":"ok","ollama":"up","model":"qwen2.5:3b"}
+```
+
+Until a model is pulled, AI jobs are marked failed with "model is not pulled". Click **Regenerate** on the incident afterwards. Summaries are created automatically for incidents that resolve. Route tips are generated on request from the Performance page.
 
 ## Updating to a new version
 

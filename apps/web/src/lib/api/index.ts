@@ -16,6 +16,7 @@ import {
   Member,
   ApiKey,
   TimeSeriesPoint,
+  LLMUsage,
 } from "@/types";
 
 // Data access for Server Components. Every function calls the Go API with the
@@ -148,6 +149,13 @@ export async function getSlowRoutes(filters?: FilterParams): Promise<SlowRoute[]
 
 export async function getSlowQueries(filters?: FilterParams): Promise<SlowQuery[]> {
   return apiGet<SlowQuery[]>("/performance/queries", {
+    projectId: filters?.projectId,
+    range: filters?.timeRange,
+  });
+}
+
+export async function getLLMUsage(filters?: FilterParams): Promise<LLMUsage> {
+  return apiGet<LLMUsage>("/llm/usage", {
     projectId: filters?.projectId,
     range: filters?.timeRange,
   });

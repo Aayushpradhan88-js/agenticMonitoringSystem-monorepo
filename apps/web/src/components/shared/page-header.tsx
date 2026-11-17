@@ -15,17 +15,17 @@ export function PageHeader({ title, description, children, badge, className }: P
   return (
     <div
       className={cn(
-        "flex flex-col gap-3 border-b border-[#dde5dd] pb-6 md:flex-row md:items-center md:justify-between",
+        "flex flex-col gap-3 border-b border-border pb-6 md:flex-row md:items-center md:justify-between",
         className,
       )}
     >
       <div className="space-y-1">
         <div className="flex items-center gap-3">
-          <h1 className="text-2xl font-bold tracking-tight text-black">{title}</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">{title}</h1>
           {badge}
         </div>
         {description && (
-          <p className="text-sm leading-relaxed font-normal text-black">{description}</p>
+          <p className="text-sm leading-relaxed font-normal text-foreground">{description}</p>
         )}
       </div>
       {children && <div className="flex shrink-0 flex-wrap items-center gap-2.5">{children}</div>}

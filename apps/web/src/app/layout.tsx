@@ -1,17 +1,21 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "sonner";
+import { themeInitScript } from "@/components/theme/theme-toggle";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+// Satoshi (Fontshare, free licence) is self-hosted so it never depends on a CDN at runtime.
+// It has no 600 weight; font-semibold renders with the nearest available weight.
+const satoshi = localFont({
+  variable: "--font-satoshi",
+  display: "swap",
+  src: [
+    { path: "../fonts/Satoshi-Regular.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/Satoshi-Medium.woff2", weight: "500", style: "normal" },
+    { path: "../fonts/Satoshi-Bold.woff2", weight: "700", style: "normal" },
+    { path: "../fonts/Satoshi-Black.woff2", weight: "900", style: "normal" },
+  ],
 });
 
 export const metadata: Metadata = {
@@ -28,16 +32,21 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full font-sans antialiased`}
+      suppressHydrationWarning
+      className={`${satoshi.variable} h-full font-sans antialiased`}
     >
-      <body className="bg-background flex min-h-full flex-col font-sans text-black">
+      <head>
+        {/* Applies the saved theme before paint (adds the "dark" class). */}
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className="bg-background text-foreground flex min-h-full flex-col font-sans">
         <TooltipProvider>
           {children}
           <Toaster
             position="top-right"
             toastOptions={{
               className:
-                "font-sans text-black border border-[#dde5dd] bg-white rounded-md shadow-none",
+                "font-sans text-foreground border border-border bg-card rounded-md shadow-none",
             }}
           />
         </TooltipProvider>
