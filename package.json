@@ -10,37 +10,28 @@
     "examples/bun-server"
   ],
   "scripts": {
-    "//dev:web": "Starts the web service with hot reloading",
-    "dev:web": "bun run --filter web dev",
-    
     "build:web": "bun run --filter web build",
     "build": "bun run --filter web build",
     "lint": "bun run --filter web lint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepare": "husky",
-
+    "//dev:web": "Starts the web service with hot reloading",
+    "dev:web": "bun run --filter web dev",
     "//dev:api": "Starts the core service with air for hot reloading",
     "dev:api": "cd services/core && air",
-
     "//dev:up": "Starts postgres + mailpit via docker compose. Docker Desktop must be running.",
     "dev:up": "docker compose up -d postgres mailpit",
-
     "//qwen:test": "Runs the Qwen test script. Requires AI_SERVICE_URL and AI_SERVICE_TOKEN in .env",
     "qwen:run": "docker exec dp-24x7-ollama-1 ollama pull qwen2.5:3b",
-
     "//dev:down": "Stops all docker compose services",
     "dev:down": "docker compose down",
-
     "//dev:db": "Stops and removes the postgres volume",
     "dev:db": "docker compose down -v",
-    
     "dev:worker": "cd services/core && go run ./cmd/worker",
-
     "//dev:ai": "Runs the AI service on :8090 (create the venv first: see services/ai/README.md). Needs Ollama: docker compose --profile ai up -d ollama",
     "dev:ai": "cd services/ai && .venv/Scripts/python -m uvicorn app.main:app --reload --port 8090",
     "ai:test": "cd services/ai && .venv/Scripts/python -m pytest -q",
-
     "//smoke": "End-to-end API check against a running stack. Set SMOKE_EMAIL/SMOKE_PASSWORD to an admin on a used database; add --wait-alerts to include the worker.",
     "smoke": "bun scripts/smoke-test.ts",
     "sdk:test": "bun run --filter @dp24x7/sdk test && cd packages/sdk-go && go test ./...",
@@ -48,10 +39,8 @@
     "db:status": "goose status",
     "db:down": "goose down",
     "db:new": "goose -s create",
-
     "//db:seed": "Creates the first organization, owner, demo project, API key and monitor. Idempotent. Set SEED_OWNER_EMAIL / SEED_OWNER_PASSWORD in .env.",
     "db:seed": "cd services/core && go run ./cmd/seed",
-    
     "db:generate": "docker run --rm -v ./services/core:/src -w /src sqlc/sqlc generate",
     "core:build": "cd services/core && go build ./...",
     "core:test": "cd services/core && go test ./...",
