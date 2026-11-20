@@ -34,10 +34,12 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="rounded-md border border-border bg-card p-6 shadow-none sm:max-w-[420px]">
+      <DialogContent className="border-border bg-card rounded-md border p-6 shadow-none sm:max-w-[420px]">
         <DialogHeader className="space-y-2">
-          <DialogTitle className="text-left text-base font-bold text-foreground">{title}</DialogTitle>
-          <DialogDescription className="text-left text-xs leading-relaxed font-normal text-foreground">
+          <DialogTitle className="text-foreground text-left text-base font-bold">
+            {title}
+          </DialogTitle>
+          <DialogDescription className="text-foreground text-left text-xs leading-relaxed font-normal">
             {description}
           </DialogDescription>
         </DialogHeader>
@@ -46,7 +48,7 @@ export function ConfirmDialog({
             type="button"
             variant="outline"
             onClick={() => onOpenChange(false)}
-            className="h-8 rounded-md border-border text-xs font-medium text-foreground hover:bg-accent"
+            className="border-border text-foreground hover:bg-accent h-8 rounded-md text-xs font-medium"
           >
             {cancelLabel}
           </Button>

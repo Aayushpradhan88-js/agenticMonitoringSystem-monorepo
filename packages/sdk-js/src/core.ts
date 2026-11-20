@@ -1,6 +1,15 @@
 // Shared pieces of the browser and Node/Bun entry points. Everything here goes
 // through the global OpenTelemetry API, so it works whichever init() ran.
-import { context, logs, SeverityNumber, SpanKind, SpanStatusCode, trace, type Attributes, type Span } from "@opentelemetry/api";
+import {
+  context,
+  logs,
+  SeverityNumber,
+  SpanKind,
+  SpanStatusCode,
+  trace,
+  type Attributes,
+  type Span,
+} from "@opentelemetry/api";
 import { resourceFromAttributes, type Resource } from "@opentelemetry/resources";
 
 export const SDK_NAME = "dp24x7";
@@ -103,7 +112,11 @@ export function captureException(e: unknown, attributes: Attributes = {}): void 
     if (Object.keys(attributes).length) active.setAttributes(attributes);
     return;
   }
-  const span = tracer().startSpan(`exception ${err.name}`, { kind: SpanKind.INTERNAL, attributes }, context.active());
+  const span = tracer().startSpan(
+    `exception ${err.name}`,
+    { kind: SpanKind.INTERNAL, attributes },
+    context.active(),
+  );
   span.recordException(err);
   span.setStatus({ code: SpanStatusCode.ERROR, message: err.message });
   span.end();
@@ -126,7 +139,12 @@ const severities = {
  * Sends a log record, correlated with the active trace. Passing an Error as `err`
  * adds exception.* attributes, which the server also groups as an error.
  */
-export function log(level: keyof typeof severities, message: string, attributes: Attributes = {}, err?: unknown): void {
+export function log(
+  level: keyof typeof severities,
+  message: string,
+  attributes: Attributes = {},
+  err?: unknown,
+): void {
   const [severityNumber, severityText] = severities[level];
   const attrs: Attributes = { ...attributes };
   if (err !== undefined) {
@@ -135,7 +153,15 @@ export function log(level: keyof typeof severities, message: string, attributes:
     attrs["exception.message"] = e.message;
     if (e.stack) attrs["exception.stacktrace"] = e.stack;
   }
-  logs.getLogger(SDK_NAME, SDK_VERSION).emit({ severityNumber, severityText, body: message, attributes: attrs, context: context.active() });
+  logs
+    .getLogger(SDK_NAME, SDK_VERSION)
+    .emit({
+      severityNumber,
+      severityText,
+      body: message,
+      attributes: attrs,
+      context: context.active(),
+    });
 }
 
 export interface LLMSpan {
@@ -150,7 +176,10 @@ export interface LLMSpan {
  * Starts a span following the OpenTelemetry GenAI conventions so model calls show up
  * on the LLM & Agents page. Use `withLLMSpan` for the common async case.
  */
-export function startLLMSpan(model: string, opts: { system?: string; operation?: string; attributes?: Attributes } = {}): LLMSpan {
+export function startLLMSpan(
+  model: string,
+  opts: { system?: string; operation?: string; attributes?: Attributes } = {},
+): LLMSpan {
   const operation = opts.operation ?? "chat";
   const span = tracer().startSpan(`${operation} ${model}`, {
     kind: SpanKind.CLIENT,
@@ -165,7 +194,10 @@ export function startLLMSpan(model: string, opts: { system?: string; operation?:
   return {
     span,
     recordUsage(inputTokens, outputTokens) {
-      span.setAttributes({ "gen_ai.usage.input_tokens": inputTokens, "gen_ai.usage.output_tokens": outputTokens });
+      span.setAttributes({
+        "gen_ai.usage.input_tokens": inputTokens,
+        "gen_ai.usage.output_tokens": outputTokens,
+      });
     },
     end(err) {
       if (err !== undefined) {

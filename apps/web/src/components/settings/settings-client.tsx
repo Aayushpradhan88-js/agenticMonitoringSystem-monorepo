@@ -68,7 +68,9 @@ export function SettingsClient({
       await navigator.clipboard.writeText(inv.inviteUrl).catch(() => {});
       setInviteDialogOpen(false);
       setInviteEmail("");
-      toast.success(`Invitation emailed to ${inviteEmail}. The sign-up link is also on your clipboard.`);
+      toast.success(
+        `Invitation emailed to ${inviteEmail}. The sign-up link is also on your clipboard.`,
+      );
     } catch (err) {
       toast.error(errorMessage(err));
     }
@@ -77,7 +79,9 @@ export function SettingsClient({
   // Rotating a key creates a new one for the same project, then revokes the old one.
   // The full key is only readable now, so it is shown once and copied to the clipboard.
   const handleRegenerateApiKey = async (key: ApiKey) => {
-    if (!confirm(`Rotate "${key.name}"? Apps using the old key will stop sending data until updated.`)) {
+    if (
+      !confirm(`Rotate "${key.name}"? Apps using the old key will stop sending data until updated.`)
+    ) {
       return;
     }
     try {
@@ -114,8 +118,8 @@ export function SettingsClient({
             {row.original.avatar}
           </div>
           <div className="flex flex-col">
-            <span className="text-xs font-bold text-foreground">{row.original.name}</span>
-            <span className="text-[11px] font-normal text-foreground">{row.original.email}</span>
+            <span className="text-foreground text-xs font-bold">{row.original.name}</span>
+            <span className="text-foreground text-[11px] font-normal">{row.original.email}</span>
           </div>
         </div>
       ),
@@ -124,7 +128,7 @@ export function SettingsClient({
       accessorKey: "role",
       header: "Organization role",
       cell: ({ row }) => (
-        <span className="rounded-md border border-border bg-muted px-2 py-0.5 text-xs font-bold text-foreground uppercase">
+        <span className="border-border bg-muted text-foreground rounded-md border px-2 py-0.5 text-xs font-bold uppercase">
           {row.original.role}
         </span>
       ),
@@ -135,7 +139,7 @@ export function SettingsClient({
       cell: ({ row }) => {
         const d = new Date(row.original.joinedAt);
         return (
-          <span className="text-xs font-medium text-foreground">
+          <span className="text-foreground text-xs font-medium">
             {d.toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" })}
           </span>
         );
@@ -149,8 +153,8 @@ export function SettingsClient({
       header: "Project association",
       cell: ({ row }) => (
         <div className="flex flex-col">
-          <span className="text-xs font-bold text-foreground">{row.original.projectName}</span>
-          <span className="text-[11px] font-normal text-foreground">{row.original.name}</span>
+          <span className="text-foreground text-xs font-bold">{row.original.projectName}</span>
+          <span className="text-foreground text-[11px] font-normal">{row.original.name}</span>
         </div>
       ),
     },
@@ -159,7 +163,7 @@ export function SettingsClient({
       header: "DSN / Secret token",
       cell: ({ row }) => (
         <div className="flex items-center gap-2">
-          <span className="rounded-md border border-border bg-muted px-2 py-1 font-mono text-xs font-medium text-foreground">
+          <span className="border-border bg-muted text-foreground rounded-md border px-2 py-1 font-mono text-xs font-medium">
             {row.original.key}
           </span>
           <CopyButton value={row.original.key} size="xs" />
@@ -170,7 +174,7 @@ export function SettingsClient({
       accessorKey: "lastUsedAt",
       header: "Last active",
       cell: ({ row }) => (
-        <span className="text-xs font-medium text-foreground">
+        <span className="text-foreground text-xs font-medium">
           {row.original.lastUsedAt ? new Date(row.original.lastUsedAt).toLocaleString() : "Never"}
         </span>
       ),
@@ -184,7 +188,7 @@ export function SettingsClient({
             variant="outline"
             size="sm"
             onClick={() => handleRegenerateApiKey(row.original)}
-            className="h-7 gap-1 border-border text-xs font-semibold text-foreground hover:bg-accent"
+            className="border-border text-foreground hover:bg-accent h-7 gap-1 text-xs font-semibold"
           >
             <RotateCw className="size-3" />
             <span>Regenerate</span>
@@ -202,34 +206,34 @@ export function SettingsClient({
       />
 
       <Tabs defaultValue="organization" className="w-full space-y-5">
-        <TabsList className="h-9 rounded-md border border-border bg-muted p-1">
+        <TabsList className="border-border bg-muted h-9 rounded-md border p-1">
           <TabsTrigger
             value="organization"
-            className="rounded-md px-3 py-1 text-xs font-bold text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground"
+            className="text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground rounded-md px-3 py-1 text-xs font-bold"
           >
             Organization
           </TabsTrigger>
           <TabsTrigger
             value="members"
-            className="rounded-md px-3 py-1 text-xs font-bold text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground"
+            className="text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground rounded-md px-3 py-1 text-xs font-bold"
           >
             Members ({members.length})
           </TabsTrigger>
           <TabsTrigger
             value="apikeys"
-            className="rounded-md px-3 py-1 text-xs font-bold text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground"
+            className="text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground rounded-md px-3 py-1 text-xs font-bold"
           >
             API keys
           </TabsTrigger>
           <TabsTrigger
             value="profile"
-            className="rounded-md px-3 py-1 text-xs font-bold text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground"
+            className="text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground rounded-md px-3 py-1 text-xs font-bold"
           >
             Profile
           </TabsTrigger>
           <TabsTrigger
             value="install"
-            className="rounded-md px-3 py-1 text-xs font-bold text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground"
+            className="text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground rounded-md px-3 py-1 text-xs font-bold"
           >
             Install guide
           </TabsTrigger>
@@ -237,37 +241,39 @@ export function SettingsClient({
 
         {/* Organization Tab */}
         <TabsContent value="organization" className="space-y-5">
-          <div className="max-w-2xl space-y-5 rounded-md border border-border bg-card p-6">
-            <h3 className="border-b border-border pb-2 text-sm font-bold text-foreground">
+          <div className="border-border bg-card max-w-2xl space-y-5 rounded-md border p-6">
+            <h3 className="border-border text-foreground border-b pb-2 text-sm font-bold">
               Organization parameters
             </h3>
             <div className="space-y-3">
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-foreground">Organization display name</label>
+                <label className="text-foreground text-xs font-bold">
+                  Organization display name
+                </label>
                 <Input
                   value={orgName}
                   onChange={(e) => setOrgName(e.target.value)}
-                  className="h-8 rounded-md border-border text-xs font-medium text-foreground placeholder:text-foreground"
+                  className="border-border text-foreground placeholder:text-foreground h-8 rounded-md text-xs font-medium"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-foreground">Tenant slug</label>
+                <label className="text-foreground text-xs font-bold">Tenant slug</label>
                 <Input
                   defaultValue={organization.slug}
                   disabled
-                  className="h-8 rounded-md border-border bg-muted font-mono text-xs font-medium text-foreground"
+                  className="border-border bg-muted text-foreground h-8 rounded-md font-mono text-xs font-medium"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-foreground">Subscription plan tier</label>
-                <div className="flex items-center justify-between rounded-md border border-border bg-muted p-3">
+                <label className="text-foreground text-xs font-bold">Subscription plan tier</label>
+                <div className="border-border bg-muted flex items-center justify-between rounded-md border p-3">
                   <div>
-                    <span className="block text-xs font-bold text-foreground uppercase">
+                    <span className="text-foreground block text-xs font-bold uppercase">
                       {organization.plan} plan
                     </span>
-                    <span className="text-[11px] font-normal text-foreground">
+                    <span className="text-foreground text-[11px] font-normal">
                       Includes 50 synthetic monitors, 1M error events/mo, 1-minute probe frequency.
                     </span>
                   </div>
@@ -275,7 +281,7 @@ export function SettingsClient({
                     variant="outline"
                     size="sm"
                     onClick={() => toast.info("Plan upgrade modal")}
-                    className="h-7 border-border text-xs font-semibold text-foreground hover:bg-accent"
+                    className="border-border text-foreground hover:bg-accent h-7 text-xs font-semibold"
                   >
                     Manage plan
                   </Button>
@@ -316,8 +322,8 @@ export function SettingsClient({
 
         {/* API Keys Tab */}
         <TabsContent value="apikeys" className="space-y-4">
-          <div className="rounded-md border border-border bg-card p-4">
-            <p className="text-xs font-medium text-foreground">
+          <div className="border-border bg-card rounded-md border p-4">
+            <p className="text-foreground text-xs font-medium">
               Ingestion tokens authenticate applications pushing APM traces, error payloads, and
               custom heartbeats. Keep these keys secure.
             </p>
@@ -333,42 +339,42 @@ export function SettingsClient({
 
         {/* Profile Tab */}
         <TabsContent value="profile" className="space-y-5">
-          <div className="max-w-2xl space-y-5 rounded-md border border-border bg-card p-6">
-            <h3 className="border-b border-border pb-2 text-sm font-bold text-foreground">
+          <div className="border-border bg-card max-w-2xl space-y-5 rounded-md border p-6">
+            <h3 className="border-border text-foreground border-b pb-2 text-sm font-bold">
               User profile details
             </h3>
 
             <div className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-foreground">Your name</label>
+                <label className="text-foreground text-xs font-bold">Your name</label>
                 <Input
                   value={profileName}
                   onChange={(e) => setProfileName(e.target.value)}
-                  className="h-8 rounded-md border-border text-xs font-medium text-foreground placeholder:text-foreground"
+                  className="border-border text-foreground placeholder:text-foreground h-8 rounded-md text-xs font-medium"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-foreground">Email address</label>
+                <label className="text-foreground text-xs font-bold">Email address</label>
                 <Input
                   value={profileEmail}
                   onChange={(e) => setProfileEmail(e.target.value)}
-                  className="h-8 rounded-md border-border text-xs font-medium text-foreground placeholder:text-foreground"
+                  className="border-border text-foreground placeholder:text-foreground h-8 rounded-md text-xs font-medium"
                 />
               </div>
 
-              <div className="space-y-3 border-t border-border pt-2">
-                <h4 className="text-xs font-bold text-foreground">Change password</h4>
+              <div className="border-border space-y-3 border-t pt-2">
+                <h4 className="text-foreground text-xs font-bold">Change password</h4>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <Input
                     type="password"
                     placeholder="New password"
-                    className="h-8 rounded-md border-border text-xs font-medium text-foreground placeholder:text-foreground"
+                    className="border-border text-foreground placeholder:text-foreground h-8 rounded-md text-xs font-medium"
                   />
                   <Input
                     type="password"
                     placeholder="Confirm new password"
-                    className="h-8 rounded-md border-border text-xs font-medium text-foreground placeholder:text-foreground"
+                    className="border-border text-foreground placeholder:text-foreground h-8 rounded-md text-xs font-medium"
                   />
                 </div>
               </div>
@@ -387,10 +393,12 @@ export function SettingsClient({
 
         {/* Install Guide Tab (SDK setup for Node, Express, Prisma) */}
         <TabsContent value="install" className="space-y-6">
-          <div className="space-y-5 rounded-md border border-border bg-card p-6">
+          <div className="border-border bg-card space-y-5 rounded-md border p-6">
             <div>
-              <h3 className="text-sm font-bold text-foreground">Node.js & Express Integration Guide</h3>
-              <p className="mt-1 text-xs font-normal text-foreground">
+              <h3 className="text-foreground text-sm font-bold">
+                Node.js & Express Integration Guide
+              </h3>
+              <p className="text-foreground mt-1 text-xs font-normal">
                 Install our zero-dependency agent to capture HTTP request latency, uncaught
                 exceptions, and database slow-queries.
               </p>
@@ -398,8 +406,10 @@ export function SettingsClient({
 
             {/* Step 1: Install */}
             <div className="space-y-2">
-              <span className="text-xs font-bold text-foreground">1. Install the telemetry package</span>
-              <div className="flex items-center justify-between rounded-md border border-border bg-muted p-3 font-mono text-xs text-foreground">
+              <span className="text-foreground text-xs font-bold">
+                1. Install the telemetry package
+              </span>
+              <div className="border-border bg-muted text-foreground flex items-center justify-between rounded-md border p-3 font-mono text-xs">
                 <code>bun add @dp-monitor/node @dp-monitor/express</code>
                 <CopyButton
                   value="bun add @dp-monitor/node @dp-monitor/express"
@@ -410,8 +420,10 @@ export function SettingsClient({
 
             {/* Step 2: Express Setup */}
             <div className="space-y-2">
-              <span className="text-xs font-bold text-foreground">2. Configure Express middleware</span>
-              <div className="relative rounded-md border border-l-4 border-border border-l-[#16a34a] bg-card p-3 font-mono text-xs leading-relaxed text-foreground">
+              <span className="text-foreground text-xs font-bold">
+                2. Configure Express middleware
+              </span>
+              <div className="border-border bg-card text-foreground relative rounded-md border border-l-4 border-l-[#16a34a] p-3 font-mono text-xs leading-relaxed">
                 <pre>{`import express from "express";
 import { dpMonitorMiddleware, dpErrorHandler } from "@dp-monitor/express";
 
@@ -441,10 +453,10 @@ app.listen(3000);`}</pre>
 
             {/* Step 3: Prisma Slow Query Hook */}
             <div className="space-y-2">
-              <span className="text-xs font-bold text-foreground">
+              <span className="text-foreground text-xs font-bold">
                 3. Prisma slow-query telemetry hook
               </span>
-              <div className="relative rounded-md border border-l-4 border-border border-l-[#2563eb] bg-card p-3 font-mono text-xs leading-relaxed text-foreground">
+              <div className="border-border bg-card text-foreground relative rounded-md border border-l-4 border-l-[#2563eb] p-3 font-mono text-xs leading-relaxed">
                 <pre>{`import { PrismaClient } from "@prisma/client";
 import { recordSlowQuery } from "@dp-monitor/node";
 
@@ -480,48 +492,48 @@ prisma.$use(async (params, next) => {
 
       {/* Invite Member Dialog */}
       <Dialog open={inviteDialogOpen} onOpenChange={setInviteDialogOpen}>
-        <DialogContent className="rounded-md border border-border bg-card p-6 shadow-none sm:max-w-[420px]">
+        <DialogContent className="border-border bg-card rounded-md border p-6 shadow-none sm:max-w-[420px]">
           <DialogHeader className="space-y-2">
-            <DialogTitle className="text-left text-base font-bold text-foreground">
+            <DialogTitle className="text-foreground text-left text-base font-bold">
               Invite team member
             </DialogTitle>
-            <DialogDescription className="text-left text-xs font-normal text-foreground">
+            <DialogDescription className="text-foreground text-left text-xs font-normal">
               Send an email invitation to collaborate on monitoring dashboards.
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleInvite} className="mt-2 space-y-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-foreground">Email address</label>
+              <label className="text-foreground text-xs font-bold">Email address</label>
               <Input
                 type="email"
                 placeholder="colleague@digitalpathshala.org"
                 value={inviteEmail}
                 onChange={(e) => setInviteEmail(e.target.value)}
-                className="h-8 rounded-md border-border text-xs font-medium text-foreground placeholder:text-foreground"
+                className="border-border text-foreground placeholder:text-foreground h-8 rounded-md text-xs font-medium"
                 required
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-foreground">Role</label>
+              <label className="text-foreground text-xs font-bold">Role</label>
               <Select
                 value={inviteRole}
                 onValueChange={(val) => {
                   if (val) setInviteRole(val as MemberRole);
                 }}
               >
-                <SelectTrigger className="h-8 rounded-md border-border bg-card text-xs font-medium text-foreground">
+                <SelectTrigger className="border-border bg-card text-foreground h-8 rounded-md text-xs font-medium">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="rounded-md border-border bg-card text-xs text-foreground shadow-none">
-                  <SelectItem value="admin" className="text-xs font-medium text-foreground">
+                <SelectContent className="border-border bg-card text-foreground rounded-md text-xs shadow-none">
+                  <SelectItem value="admin" className="text-foreground text-xs font-medium">
                     Admin (full configure permissions)
                   </SelectItem>
-                  <SelectItem value="member" className="text-xs font-medium text-foreground">
+                  <SelectItem value="member" className="text-foreground text-xs font-medium">
                     Member (create monitors & resolve incidents)
                   </SelectItem>
-                  <SelectItem value="viewer" className="text-xs font-medium text-foreground">
+                  <SelectItem value="viewer" className="text-foreground text-xs font-medium">
                     Viewer (read-only dashboards)
                   </SelectItem>
                 </SelectContent>
@@ -533,7 +545,7 @@ prisma.$use(async (params, next) => {
                 type="button"
                 variant="outline"
                 onClick={() => setInviteDialogOpen(false)}
-                className="h-8 rounded-md border-border text-xs font-semibold text-foreground hover:bg-accent"
+                className="border-border text-foreground hover:bg-accent h-8 rounded-md text-xs font-semibold"
               >
                 Cancel
               </Button>

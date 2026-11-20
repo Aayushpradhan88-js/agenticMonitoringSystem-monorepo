@@ -42,6 +42,7 @@ nano .env.production
 ```
 
 Fill in:
+
 - `DOMAIN` and `ACME_EMAIL`.
 - `POSTGRES_PASSWORD`: generate with `openssl rand -hex 24`.
 - `SESSION_SECRET`: generate with `openssl rand -hex 32`.

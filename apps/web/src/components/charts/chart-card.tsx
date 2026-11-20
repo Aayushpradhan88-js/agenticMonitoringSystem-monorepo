@@ -32,23 +32,23 @@ export function ChartCard({
   return (
     <div
       className={cn(
-        "flex flex-col justify-between overflow-hidden rounded-md border border-border bg-card",
+        "border-border bg-card flex flex-col justify-between overflow-hidden rounded-md border",
         className,
       )}
     >
-      <div className="flex items-center justify-between border-b border-border px-4 py-3">
+      <div className="border-border flex items-center justify-between border-b px-4 py-3">
         <div className="flex items-center gap-1.5">
-          <h3 className="text-sm font-bold tracking-tight text-foreground">{title}</h3>
+          <h3 className="text-foreground text-sm font-bold tracking-tight">{title}</h3>
           {infoTooltip && (
             <Tooltip>
               <TooltipTrigger
                 type="button"
                 aria-label="Info"
-                className="cursor-pointer text-foreground hover:text-[#16a34a] focus:outline-none"
+                className="text-foreground cursor-pointer hover:text-[#16a34a] focus:outline-none"
               >
                 <Info className="size-3.5" />
               </TooltipTrigger>
-              <TooltipContent className="max-w-xs rounded-md border border-border bg-card p-2 text-xs font-medium text-foreground shadow-none">
+              <TooltipContent className="border-border bg-card text-foreground max-w-xs rounded-md border p-2 text-xs font-medium shadow-none">
                 {infoTooltip}
               </TooltipContent>
             </Tooltip>
@@ -59,22 +59,22 @@ export function ChartCard({
           {headerRight}
           <DropdownMenu>
             <DropdownMenuTrigger
-              className="flex size-7 cursor-pointer items-center justify-center rounded-md border border-transparent text-foreground hover:border-border hover:bg-accent focus:outline-none"
+              className="text-foreground hover:border-border hover:bg-accent flex size-7 cursor-pointer items-center justify-center rounded-md border border-transparent focus:outline-none"
               aria-label="Chart menu"
             >
               <MoreHorizontal className="size-4" />
             </DropdownMenuTrigger>
             <DropdownMenuContent
               align="end"
-              className="w-40 rounded-md border border-border bg-card p-1 text-xs shadow-none"
+              className="border-border bg-card w-40 rounded-md border p-1 text-xs shadow-none"
             >
-              <DropdownMenuItem className="cursor-pointer text-xs font-medium text-foreground hover:bg-accent">
+              <DropdownMenuItem className="text-foreground hover:bg-accent cursor-pointer text-xs font-medium">
                 Export PNG
               </DropdownMenuItem>
-              <DropdownMenuItem className="cursor-pointer text-xs font-medium text-foreground hover:bg-accent">
+              <DropdownMenuItem className="text-foreground hover:bg-accent cursor-pointer text-xs font-medium">
                 Export CSV
               </DropdownMenuItem>
-              <DropdownMenuItem className="cursor-pointer text-xs font-medium text-foreground hover:bg-accent">
+              <DropdownMenuItem className="text-foreground hover:bg-accent cursor-pointer text-xs font-medium">
                 Reset zoom
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -85,7 +85,7 @@ export function ChartCard({
       <div className="flex flex-1 flex-col justify-center p-4">
         {noData ? (
           <div className="flex h-52 items-center justify-center">
-            <span className="text-sm font-bold text-foreground">No data</span>
+            <span className="text-foreground text-sm font-bold">No data</span>
           </div>
         ) : (
           children

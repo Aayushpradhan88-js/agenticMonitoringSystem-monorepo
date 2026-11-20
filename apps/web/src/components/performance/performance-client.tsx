@@ -44,10 +44,12 @@ export function PerformanceClient({ slowRoutes, slowQueries, timeSeries }: Perfo
       header: "API route endpoint",
       cell: ({ row }) => (
         <div className="flex flex-col">
-          <span className="max-w-[280px] truncate font-mono text-xs font-bold text-foreground">
+          <span className="text-foreground max-w-[280px] truncate font-mono text-xs font-bold">
             {row.original.route}
           </span>
-          <span className="text-[11px] font-medium text-foreground">{row.original.projectName}</span>
+          <span className="text-foreground text-[11px] font-medium">
+            {row.original.projectName}
+          </span>
         </div>
       ),
     },
@@ -55,7 +57,7 @@ export function PerformanceClient({ slowRoutes, slowQueries, timeSeries }: Perfo
       accessorKey: "requestCount",
       header: "Calls",
       cell: ({ row }) => (
-        <span className="text-xs font-semibold text-foreground">
+        <span className="text-foreground text-xs font-semibold">
           {row.original.requestCount.toLocaleString()}
         </span>
       ),
@@ -64,7 +66,7 @@ export function PerformanceClient({ slowRoutes, slowQueries, timeSeries }: Perfo
       accessorKey: "p50",
       header: "P50",
       cell: ({ row }) => (
-        <span className="text-xs font-medium text-foreground">{row.original.p50} ms</span>
+        <span className="text-foreground text-xs font-medium">{row.original.p50} ms</span>
       ),
     },
     {
@@ -85,7 +87,7 @@ export function PerformanceClient({ slowRoutes, slowQueries, timeSeries }: Perfo
       accessorKey: "errorRate",
       header: "Error %",
       cell: ({ row }) => (
-        <span className="text-xs font-bold text-foreground">{row.original.errorRate}%</span>
+        <span className="text-foreground text-xs font-bold">{row.original.errorRate}%</span>
       ),
     },
     {
@@ -96,7 +98,7 @@ export function PerformanceClient({ slowRoutes, slowQueries, timeSeries }: Perfo
           variant="outline"
           size="sm"
           onClick={() => setTipsFor(row.original)}
-          className="h-7 gap-1 rounded-md border-border px-2 text-[11px] font-semibold text-foreground hover:bg-accent"
+          className="border-border text-foreground hover:bg-accent h-7 gap-1 rounded-md px-2 text-[11px] font-semibold"
         >
           <Sparkles className="size-3 text-[#7c3aed]" />
           AI tips
@@ -111,7 +113,7 @@ export function PerformanceClient({ slowRoutes, slowQueries, timeSeries }: Perfo
       header: "Sanitized SQL query",
       cell: ({ row }) => (
         <div className="flex max-w-[420px] items-center gap-2">
-          <span className="block truncate font-mono text-[11px] font-normal text-foreground">
+          <span className="text-foreground block truncate font-mono text-[11px] font-normal">
             {row.original.query}
           </span>
           <CopyButton value={row.original.query} size="xs" />
@@ -122,7 +124,7 @@ export function PerformanceClient({ slowRoutes, slowQueries, timeSeries }: Perfo
       accessorKey: "projectName",
       header: "Project",
       cell: ({ row }) => (
-        <span className="text-xs font-semibold text-foreground">{row.original.projectName}</span>
+        <span className="text-foreground text-xs font-semibold">{row.original.projectName}</span>
       ),
     },
     {
@@ -143,7 +145,7 @@ export function PerformanceClient({ slowRoutes, slowQueries, timeSeries }: Perfo
       accessorKey: "count",
       header: "Count",
       cell: ({ row }) => (
-        <span className="text-xs font-semibold text-foreground">
+        <span className="text-foreground text-xs font-semibold">
           {row.original.count.toLocaleString()}
         </span>
       ),
@@ -152,7 +154,7 @@ export function PerformanceClient({ slowRoutes, slowQueries, timeSeries }: Perfo
       accessorKey: "route",
       header: "Triggering route",
       cell: ({ row }) => (
-        <span className="block max-w-[160px] truncate font-mono text-[11px] font-normal text-foreground">
+        <span className="text-foreground block max-w-[160px] truncate font-mono text-[11px] font-normal">
           {row.original.route}
         </span>
       ),
@@ -167,16 +169,16 @@ export function PerformanceClient({ slowRoutes, slowQueries, timeSeries }: Perfo
       />
 
       <Tabs defaultValue="apis" className="w-full space-y-5">
-        <TabsList className="h-9 rounded-md border border-border bg-muted p-1">
+        <TabsList className="border-border bg-muted h-9 rounded-md border p-1">
           <TabsTrigger
             value="apis"
-            className="rounded-md px-4 py-1 text-xs font-bold text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground"
+            className="text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground rounded-md px-4 py-1 text-xs font-bold"
           >
             Slow APIs
           </TabsTrigger>
           <TabsTrigger
             value="queries"
-            className="rounded-md px-4 py-1 text-xs font-bold text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground"
+            className="text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground rounded-md px-4 py-1 text-xs font-bold"
           >
             Slow queries
           </TabsTrigger>
@@ -206,7 +208,9 @@ export function PerformanceClient({ slowRoutes, slowQueries, timeSeries }: Perfo
           />
 
           <div className="space-y-3">
-            <h3 className="text-sm font-bold tracking-tight text-foreground">Slowest API endpoints</h3>
+            <h3 className="text-foreground text-sm font-bold tracking-tight">
+              Slowest API endpoints
+            </h3>
             <DataTable
               columns={routeColumns}
               data={slowRoutes}
@@ -242,7 +246,9 @@ export function PerformanceClient({ slowRoutes, slowQueries, timeSeries }: Perfo
           />
 
           <div className="space-y-3">
-            <h3 className="text-sm font-bold tracking-tight text-foreground">Slow SQL / ORM queries</h3>
+            <h3 className="text-foreground text-sm font-bold tracking-tight">
+              Slow SQL / ORM queries
+            </h3>
             <DataTable
               columns={queryColumns}
               data={slowQueries}
@@ -265,7 +271,11 @@ export function PerformanceClient({ slowRoutes, slowQueries, timeSeries }: Perfo
               title="AI optimisation tips"
               path={`/performance/tips?${new URLSearchParams({ projectId: tipsFor.projectId, method: tipsFor.method, route: tipsFor.route })}`}
               generatePath="/performance/tips"
-              generateBody={{ projectId: tipsFor.projectId, method: tipsFor.method, route: tipsFor.route }}
+              generateBody={{
+                projectId: tipsFor.projectId,
+                method: tipsFor.method,
+                route: tipsFor.route,
+              }}
               emptyText="Generate tips from this route's latency and its slowest spans and queries over the last 24 hours."
             />
           )}

@@ -2,11 +2,11 @@
 
 Go backend for DP Internal 24x7. One module, three binaries:
 
-| Binary | Purpose |
-|---|---|
-| `cmd/api` | Dashboard REST API (`/api/v1`), auth, OTLP ingest, health probes |
-| `cmd/worker` | Monitor scheduler, incident lifecycle, alert evaluation, notifiers, rollups |
-| `cmd/migrate` | Applies pending migrations and exits (runs before api/worker in Compose) |
+| Binary        | Purpose                                                                     |
+| ------------- | --------------------------------------------------------------------------- |
+| `cmd/api`     | Dashboard REST API (`/api/v1`), auth, OTLP ingest, health probes            |
+| `cmd/worker`  | Monitor scheduler, incident lifecycle, alert evaluation, notifiers, rollups |
+| `cmd/migrate` | Applies pending migrations and exits (runs before api/worker in Compose)    |
 
 ## Layout
 

@@ -43,19 +43,19 @@ export function StatCard({
   const dot = getDotColor();
 
   return (
-    <div
-      className={cn("rounded-md border border-border bg-card p-4 transition-colors", className)}
-    >
+    <div className={cn("border-border bg-card rounded-md border p-4 transition-colors", className)}>
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5">
           {dot && <span className={cn("size-2 rounded-[1px]", dot)} />}
-          <span className="text-xs font-semibold tracking-wider text-foreground uppercase">{label}</span>
+          <span className="text-foreground text-xs font-semibold tracking-wider uppercase">
+            {label}
+          </span>
         </div>
-        {icon && <div className="shrink-0 text-foreground">{icon}</div>}
+        {icon && <div className="text-foreground shrink-0">{icon}</div>}
       </div>
 
       <div className="mt-2.5 flex items-baseline gap-2">
-        <span className="text-2xl font-black tracking-tight text-foreground">{value}</span>
+        <span className="text-foreground text-2xl font-black tracking-tight">{value}</span>
         {trend && (
           <span
             className={cn("text-xs font-bold", trend.isGood ? "text-[#16a34a]" : "text-[#dc2626]")}
@@ -66,7 +66,7 @@ export function StatCard({
       </div>
 
       {description && (
-        <p className="mt-1 text-xs leading-snug font-normal text-foreground">{description}</p>
+        <p className="text-foreground mt-1 text-xs leading-snug font-normal">{description}</p>
       )}
     </div>
   );

@@ -56,29 +56,29 @@ export default function RegisterPage() {
         <div className="flex size-8 items-center justify-center rounded-md bg-[#16a34a] text-white">
           <Activity className="size-5" />
         </div>
-        <span className="text-xl font-black tracking-tight text-foreground">DP Monitor</span>
+        <span className="text-foreground text-xl font-black tracking-tight">DP Monitor</span>
       </Link>
 
-      <div className="w-full max-w-sm space-y-5 rounded-md border border-border bg-card p-6">
+      <div className="border-border bg-card w-full max-w-sm space-y-5 rounded-md border p-6">
         <div className="space-y-1 text-center">
-          <h1 className="text-lg font-bold tracking-tight text-foreground">Create your account</h1>
-          <p className="text-xs font-normal text-foreground">
+          <h1 className="text-foreground text-lg font-bold tracking-tight">Create your account</h1>
+          <p className="text-foreground text-xs font-normal">
             Get started with DP Monitor in under 2 minutes.
           </p>
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-3.5">
           <div className="space-y-1">
-            <label className="text-xs font-bold text-foreground">Full name</label>
+            <label className="text-foreground text-xs font-bold">Full name</label>
             <Input
               placeholder="e.g. Aayush Sharma"
               {...register("name")}
-              className={`h-8 rounded-md border-border text-xs font-medium text-foreground placeholder:text-foreground ${
+              className={`border-border text-foreground placeholder:text-foreground h-8 rounded-md text-xs font-medium ${
                 errors.name ? "border-l-4 border-l-[#dc2626]" : ""
               }`}
             />
             {errors.name && (
-              <div className="flex items-center gap-1 text-[11px] font-semibold text-foreground">
+              <div className="text-foreground flex items-center gap-1 text-[11px] font-semibold">
                 <AlertCircle className="size-3 text-[#dc2626]" />
                 <span>{errors.name.message}</span>
               </div>
@@ -86,17 +86,17 @@ export default function RegisterPage() {
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-bold text-foreground">Work email</label>
+            <label className="text-foreground text-xs font-bold">Work email</label>
             <Input
               type="email"
               placeholder="you@digitalpathshala.org"
               {...register("email")}
-              className={`h-8 rounded-md border-border text-xs font-medium text-foreground placeholder:text-foreground ${
+              className={`border-border text-foreground placeholder:text-foreground h-8 rounded-md text-xs font-medium ${
                 errors.email ? "border-l-4 border-l-[#dc2626]" : ""
               }`}
             />
             {errors.email && (
-              <div className="flex items-center gap-1 text-[11px] font-semibold text-foreground">
+              <div className="text-foreground flex items-center gap-1 text-[11px] font-semibold">
                 <AlertCircle className="size-3 text-[#dc2626]" />
                 <span>{errors.email.message}</span>
               </div>
@@ -104,18 +104,18 @@ export default function RegisterPage() {
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-bold text-foreground">
+            <label className="text-foreground text-xs font-bold">
               Organization name <span className="font-normal">(first account only)</span>
             </label>
             <Input
               placeholder="e.g. Digital Pathshala"
               {...register("organizationName")}
-              className={`h-8 rounded-md border-border text-xs font-medium text-foreground placeholder:text-foreground ${
+              className={`border-border text-foreground placeholder:text-foreground h-8 rounded-md text-xs font-medium ${
                 errors.organizationName ? "border-l-4 border-l-[#dc2626]" : ""
               }`}
             />
             {errors.organizationName && (
-              <div className="flex items-center gap-1 text-[11px] font-semibold text-foreground">
+              <div className="text-foreground flex items-center gap-1 text-[11px] font-semibold">
                 <AlertCircle className="size-3 text-[#dc2626]" />
                 <span>{errors.organizationName.message}</span>
               </div>
@@ -123,16 +123,16 @@ export default function RegisterPage() {
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-bold text-foreground">Password</label>
+            <label className="text-foreground text-xs font-bold">Password</label>
             <PasswordInput
               placeholder="At least 6 characters"
               {...register("password")}
-              className={`h-8 rounded-md border-border text-xs font-medium text-foreground placeholder:text-foreground ${
+              className={`border-border text-foreground placeholder:text-foreground h-8 rounded-md text-xs font-medium ${
                 errors.password ? "border-l-4 border-l-[#dc2626]" : ""
               }`}
             />
             {errors.password && (
-              <div className="flex items-center gap-1 text-[11px] font-semibold text-foreground">
+              <div className="text-foreground flex items-center gap-1 text-[11px] font-semibold">
                 <AlertCircle className="size-3 text-[#dc2626]" />
                 <span>{errors.password.message}</span>
               </div>
@@ -148,7 +148,7 @@ export default function RegisterPage() {
           </Button>
         </form>
 
-        <div className="border-t border-border pt-2 text-center text-xs font-medium text-foreground">
+        <div className="border-border text-foreground border-t pt-2 text-center text-xs font-medium">
           Already registered?{" "}
           <Link href="/login" className="font-bold underline">
             Log in

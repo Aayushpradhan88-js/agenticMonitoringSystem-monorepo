@@ -12,11 +12,11 @@ export default function LandingPage() {
 
       <main className="flex flex-1 items-center justify-center px-4 py-12">
         <section className="mx-auto max-w-4xl space-y-6 text-center">
-          <h1 className="text-4xl leading-tight font-black tracking-tight text-foreground sm:text-5xl md:text-6xl">
+          <h1 className="text-foreground text-4xl leading-tight font-black tracking-tight sm:text-5xl md:text-6xl">
             Reliable uptime, error and performance monitoring for critical apps.
           </h1>
 
-          <p className="mx-auto max-w-2xl text-base leading-relaxed font-normal text-foreground sm:text-lg">
+          <p className="text-foreground mx-auto max-w-2xl text-base leading-relaxed font-normal sm:text-lg">
             Monitor synthetic endpoint availability, capture runtime stack traces and detect slow
             database queries before users notice.
           </p>
@@ -31,14 +31,14 @@ export default function LandingPage() {
             <Link href="/dashboard">
               <Button
                 variant="outline"
-                className="h-10 rounded-md border-border bg-card px-5 text-sm font-bold text-foreground hover:bg-accent"
+                className="border-border bg-card text-foreground hover:bg-accent h-10 rounded-md px-5 text-sm font-bold"
               >
                 Open dashboard
               </Button>
             </Link>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-8 text-xs font-bold text-foreground">
+          <div className="text-foreground flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-8 text-xs font-bold">
             <span className="flex items-center gap-1.5">
               <Check className="size-3.5 text-[#16a34a]" />
               1-minute probes

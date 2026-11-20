@@ -108,7 +108,9 @@ export async function getMonitorChecks(monitorId: string): Promise<Check[]> {
   return list.map(toCheck);
 }
 
-export async function getIncidents(filters?: FilterParams & { monitorId?: string }): Promise<Incident[]> {
+export async function getIncidents(
+  filters?: FilterParams & { monitorId?: string },
+): Promise<Incident[]> {
   const list = await apiGet<ApiIncident[]>("/incidents", {
     projectId: filters?.projectId,
     status: filters?.status,
@@ -170,10 +172,9 @@ export async function getChannels(): Promise<Channel[]> {
 }
 
 export async function getAlertLogs(filters?: FilterParams): Promise<AlertLog[]> {
-  const logs = await apiGet<(Omit<AlertLog, "projectId" | "ruleId"> & { projectId: string | null; ruleId: string | null })[]>(
-    "/alert-logs",
-    { projectId: filters?.projectId },
-  );
+  const logs = await apiGet<
+    (Omit<AlertLog, "projectId" | "ruleId"> & { projectId: string | null; ruleId: string | null })[]
+  >("/alert-logs", { projectId: filters?.projectId });
   return logs.map((l) => ({ ...l, projectId: l.projectId ?? "", ruleId: l.ruleId ?? "" }));
 }
 
@@ -193,7 +194,10 @@ export async function getPerformanceTimeSeries(filters?: FilterParams): Promise<
   return toSeries(points, filters?.timeRange);
 }
 
-export async function getMonitorTimeSeries(monitorId: string, range?: string): Promise<TimeSeriesPoint[]> {
+export async function getMonitorTimeSeries(
+  monitorId: string,
+  range?: string,
+): Promise<TimeSeriesPoint[]> {
   const points = await apiGet<TimeSeriesPoint[]>(
     `/monitors/${encodeURIComponent(monitorId)}/timeseries`,
     { range },

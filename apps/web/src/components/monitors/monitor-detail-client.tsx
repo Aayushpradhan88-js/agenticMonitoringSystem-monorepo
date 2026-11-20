@@ -68,7 +68,7 @@ export function MonitorDetailClient({
       cell: ({ row }) => {
         const d = new Date(row.original.timestamp);
         return (
-          <span className="text-xs font-medium text-foreground">
+          <span className="text-foreground text-xs font-medium">
             {d.toLocaleDateString([], { month: "short", day: "numeric" })}{" "}
             {d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
           </span>
@@ -84,7 +84,7 @@ export function MonitorDetailClient({
       accessorKey: "responseTime",
       header: "Response time",
       cell: ({ row }) => (
-        <span className="text-xs font-bold text-foreground">{row.original.responseTime} ms</span>
+        <span className="text-foreground text-xs font-bold">{row.original.responseTime} ms</span>
       ),
     },
     {
@@ -104,7 +104,7 @@ export function MonitorDetailClient({
       accessorKey: "errorMessage",
       header: "Message",
       cell: ({ row }) => (
-        <span className="block max-w-[260px] truncate text-xs font-normal text-foreground">
+        <span className="text-foreground block max-w-[260px] truncate text-xs font-normal">
           {row.original.errorMessage || "Check passed without assertions"}
         </span>
       ),
@@ -119,7 +119,7 @@ export function MonitorDetailClient({
           <Button
             variant="outline"
             size="sm"
-            className="h-8 gap-1 rounded-md border-border px-2.5 text-xs font-semibold text-foreground hover:bg-accent"
+            className="border-border text-foreground hover:bg-accent h-8 gap-1 rounded-md px-2.5 text-xs font-semibold"
           >
             <ArrowLeft className="size-3.5" />
             <span>All monitors</span>
@@ -138,7 +138,7 @@ export function MonitorDetailClient({
           variant="outline"
           size="sm"
           onClick={handleTogglePause}
-          className="h-8 gap-1.5 rounded-md border-border text-xs font-semibold text-foreground hover:bg-accent"
+          className="border-border text-foreground hover:bg-accent h-8 gap-1.5 rounded-md text-xs font-semibold"
         >
           {isPaused ? (
             <>
@@ -147,7 +147,7 @@ export function MonitorDetailClient({
             </>
           ) : (
             <>
-              <Pause className="size-3.5 text-foreground" />
+              <Pause className="text-foreground size-3.5" />
               <span>Pause</span>
             </>
           )}
@@ -156,9 +156,9 @@ export function MonitorDetailClient({
           <Button
             variant="outline"
             size="sm"
-            className="h-8 gap-1.5 rounded-md border-border text-xs font-semibold text-foreground hover:bg-accent"
+            className="border-border text-foreground hover:bg-accent h-8 gap-1.5 rounded-md text-xs font-semibold"
           >
-            <Edit2 className="size-3.5 text-foreground" />
+            <Edit2 className="text-foreground size-3.5" />
             <span>Edit</span>
           </Button>
         </Link>
@@ -166,7 +166,7 @@ export function MonitorDetailClient({
           variant="outline"
           size="sm"
           onClick={() => setDeleteOpen(true)}
-          className="h-8 gap-1.5 rounded-md border-border text-xs font-semibold text-[#dc2626] hover:bg-red-500/15"
+          className="border-border h-8 gap-1.5 rounded-md text-xs font-semibold text-[#dc2626] hover:bg-red-500/15"
         >
           <Trash2 className="size-3.5" />
           <span>Delete</span>
@@ -179,31 +179,31 @@ export function MonitorDetailClient({
           label="24h uptime"
           value={`${monitor.uptime24h.toFixed(1)}%`}
           statusColor={monitor.uptime24h >= 99 ? "green" : "red"}
-          icon={<Activity className="size-4 text-foreground" />}
+          icon={<Activity className="text-foreground size-4" />}
         />
         <StatCard
           label="7d uptime"
           value={`${monitor.uptime7d.toFixed(1)}%`}
           statusColor={monitor.uptime7d >= 99 ? "green" : "amber"}
-          icon={<Activity className="size-4 text-foreground" />}
+          icon={<Activity className="text-foreground size-4" />}
         />
         <StatCard
           label="30d uptime"
           value={`${monitor.uptime30d.toFixed(1)}%`}
           statusColor={monitor.uptime30d >= 98 ? "green" : "amber"}
-          icon={<Activity className="size-4 text-foreground" />}
+          icon={<Activity className="text-foreground size-4" />}
         />
         <StatCard
           label="Avg response"
           value={`${monitor.avgResponseTime} ms`}
           statusColor={monitor.avgResponseTime < 400 ? "green" : "amber"}
-          icon={<Clock className="size-4 text-foreground" />}
+          icon={<Clock className="text-foreground size-4" />}
         />
         <StatCard
           label="SSL expiry"
           value={monitor.sslExpiryDays !== null ? `${monitor.sslExpiryDays} days` : "N/A"}
           statusColor={monitor.sslExpiryDays && monitor.sslExpiryDays < 15 ? "red" : "green"}
-          icon={<ShieldCheck className="size-4 text-foreground" />}
+          icon={<ShieldCheck className="text-foreground size-4" />}
         />
       </div>
 
@@ -234,22 +234,22 @@ export function MonitorDetailClient({
 
       {/* Tabs: Check history, Incidents, Settings summary */}
       <Tabs defaultValue="history" className="w-full space-y-4">
-        <TabsList className="h-9 rounded-md border border-border bg-muted p-1">
+        <TabsList className="border-border bg-muted h-9 rounded-md border p-1">
           <TabsTrigger
             value="history"
-            className="rounded-md px-3 py-1 text-xs font-semibold text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground"
+            className="text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground rounded-md px-3 py-1 text-xs font-semibold"
           >
             Check history ({checks.length})
           </TabsTrigger>
           <TabsTrigger
             value="incidents"
-            className="rounded-md px-3 py-1 text-xs font-semibold text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground"
+            className="text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground rounded-md px-3 py-1 text-xs font-semibold"
           >
             Incidents ({incidents.length})
           </TabsTrigger>
           <TabsTrigger
             value="settings"
-            className="rounded-md px-3 py-1 text-xs font-semibold text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground"
+            className="text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground rounded-md px-3 py-1 text-xs font-semibold"
           >
             Settings summary
           </TabsTrigger>
@@ -271,38 +271,40 @@ export function MonitorDetailClient({
         </TabsContent>
 
         <TabsContent value="settings" className="space-y-4">
-          <div className="space-y-4 rounded-md border border-border bg-card p-6">
-            <h3 className="border-b border-border pb-2 text-sm font-bold text-foreground">
+          <div className="border-border bg-card space-y-4 rounded-md border p-6">
+            <h3 className="border-border text-foreground border-b pb-2 text-sm font-bold">
               Probe configuration details
             </h3>
             <div className="grid grid-cols-1 gap-4 text-xs sm:grid-cols-2">
               <div>
-                <span className="block font-bold text-foreground">Check frequency</span>
-                <span className="font-normal text-foreground">
+                <span className="text-foreground block font-bold">Check frequency</span>
+                <span className="text-foreground font-normal">
                   Every {monitor.intervalMinutes} minute(s)
                 </span>
               </div>
               <div>
-                <span className="block font-bold text-foreground">Probe timeout</span>
-                <span className="font-normal text-foreground">{monitor.timeoutSeconds} seconds</span>
+                <span className="text-foreground block font-bold">Probe timeout</span>
+                <span className="text-foreground font-normal">
+                  {monitor.timeoutSeconds} seconds
+                </span>
               </div>
               <div>
-                <span className="block font-bold text-foreground">Expected HTTP status code</span>
-                <span className="font-normal text-foreground">{monitor.expectedStatusCode}</span>
+                <span className="text-foreground block font-bold">Expected HTTP status code</span>
+                <span className="text-foreground font-normal">{monitor.expectedStatusCode}</span>
               </div>
               <div>
-                <span className="block font-bold text-foreground">Keyword assertion</span>
-                <span className="font-mono font-normal text-foreground">
+                <span className="text-foreground block font-bold">Keyword assertion</span>
+                <span className="text-foreground font-mono font-normal">
                   {monitor.keyword ? monitor.keyword : "None"}
                 </span>
               </div>
               <div>
-                <span className="block font-bold text-foreground">Project association</span>
-                <span className="font-normal text-foreground">{monitor.projectName}</span>
+                <span className="text-foreground block font-bold">Project association</span>
+                <span className="text-foreground font-normal">{monitor.projectName}</span>
               </div>
               <div>
-                <span className="block font-bold text-foreground">SSL check</span>
-                <span className="font-normal text-foreground">Enabled (auto-probed)</span>
+                <span className="text-foreground block font-bold">SSL check</span>
+                <span className="text-foreground font-normal">Enabled (auto-probed)</span>
               </div>
             </div>
           </div>

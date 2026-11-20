@@ -15,9 +15,23 @@ import {
   TraceIdRatioBasedSampler,
   TracerProvider,
 } from "@opentelemetry/sdk-trace";
-import { buildResource, captureException, exporterOptions, resolveConfig, type DPConfig } from "./core.js";
+import {
+  buildResource,
+  captureException,
+  exporterOptions,
+  resolveConfig,
+  type DPConfig,
+} from "./core.js";
 
-export { captureException, log, setUser, startLLMSpan, withLLMSpan, type DPConfig, type LLMSpan } from "./core.js";
+export {
+  captureException,
+  log,
+  setUser,
+  startLLMSpan,
+  withLLMSpan,
+  type DPConfig,
+  type LLMSpan,
+} from "./core.js";
 
 export interface BrowserConfig extends DPConfig {
   /**
@@ -39,9 +53,17 @@ export function init(config: BrowserConfig = {}): void {
   if (!cfg) return;
 
   provider = new TracerProvider({
-    resource: buildResource(cfg, { "process.runtime.name": "browser", "user_agent.original": navigator.userAgent }),
+    resource: buildResource(cfg, {
+      "process.runtime.name": "browser",
+      "user_agent.original": navigator.userAgent,
+    }),
     sampler: new ParentBasedSampler({ root: new TraceIdRatioBasedSampler(cfg.sampleRate) }),
-    spanProcessors: [new BatchSpanProcessor({ exporter: new OTLPTraceExporter(exporterOptions(cfg, "traces")), scheduledDelayMillis: 2000 })],
+    spanProcessors: [
+      new BatchSpanProcessor({
+        exporter: new OTLPTraceExporter(exporterOptions(cfg, "traces")),
+        scheduledDelayMillis: 2000,
+      }),
+    ],
   });
   context.setGlobalContextManager(new StackContextManager().enable());
   propagation.setGlobalPropagator(new W3CTraceContextPropagator());
@@ -57,10 +79,14 @@ export function init(config: BrowserConfig = {}): void {
       }),
     );
   }
-  if (config.instrumentDocumentLoad !== false) instrumentations.push(new DocumentLoadInstrumentation());
+  if (config.instrumentDocumentLoad !== false)
+    instrumentations.push(new DocumentLoadInstrumentation());
   registerInstrumentations({ instrumentations });
 
-  const pageAttrs = () => ({ "url.full": location.href, "user_agent.original": navigator.userAgent });
+  const pageAttrs = () => ({
+    "url.full": location.href,
+    "user_agent.original": navigator.userAgent,
+  });
   window.addEventListener("error", (ev) => {
     // Resource load failures (img/script 404s) have no error object; skip them.
     if (ev.error || ev.message) captureException(ev.error ?? ev.message, pageAttrs());
@@ -69,7 +95,10 @@ export function init(config: BrowserConfig = {}): void {
 
   // Pages can close at any moment: send what is buffered when the tab is hidden.
   const flush = () => void provider?.forceFlush();
-  document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && flush());
+  document.addEventListener(
+    "visibilitychange",
+    () => document.visibilityState === "hidden" && flush(),
+  );
   window.addEventListener("pagehide", flush);
 
   if (cfg.debug) console.info(`[dp24x7] browser SDK started for ${cfg.service} → ${cfg.endpoint}`);

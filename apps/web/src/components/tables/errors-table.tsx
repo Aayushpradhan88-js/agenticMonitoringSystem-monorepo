@@ -24,10 +24,10 @@ export function ErrorsTable({ errors, isLoading = false }: ErrorsTableProps) {
         const err = row.original;
         return (
           <div className="flex max-w-[340px] flex-col">
-            <span className="cursor-pointer truncate text-xs font-bold text-foreground hover:underline">
+            <span className="text-foreground cursor-pointer truncate text-xs font-bold hover:underline">
               {err.message}
             </span>
-            <span className="font-mono text-[11px] font-normal text-foreground">
+            <span className="text-foreground font-mono text-[11px] font-normal">
               {err.exceptionType}
             </span>
           </div>
@@ -38,14 +38,14 @@ export function ErrorsTable({ errors, isLoading = false }: ErrorsTableProps) {
       accessorKey: "projectName",
       header: "Project",
       cell: ({ row }) => (
-        <span className="text-xs font-semibold text-foreground">{row.original.projectName}</span>
+        <span className="text-foreground text-xs font-semibold">{row.original.projectName}</span>
       ),
     },
     {
       accessorKey: "environment",
       header: "Environment",
       cell: ({ row }) => (
-        <span className="rounded-md border border-border bg-muted px-2 py-0.5 text-[11px] font-semibold text-foreground uppercase">
+        <span className="border-border bg-muted text-foreground rounded-md border px-2 py-0.5 text-[11px] font-semibold uppercase">
           {row.original.environment}
         </span>
       ),
@@ -54,7 +54,7 @@ export function ErrorsTable({ errors, isLoading = false }: ErrorsTableProps) {
       accessorKey: "occurrences",
       header: "Events",
       cell: ({ row }) => (
-        <span className="text-xs font-bold text-foreground">
+        <span className="text-foreground text-xs font-bold">
           {row.original.occurrences.toLocaleString()}
         </span>
       ),
@@ -63,8 +63,8 @@ export function ErrorsTable({ errors, isLoading = false }: ErrorsTableProps) {
       accessorKey: "usersAffected",
       header: "Users",
       cell: ({ row }) => (
-        <span className="flex items-center gap-1 text-xs font-semibold text-foreground">
-          <Users className="size-3 text-foreground" />
+        <span className="text-foreground flex items-center gap-1 text-xs font-semibold">
+          <Users className="text-foreground size-3" />
           <span>{row.original.usersAffected}</span>
         </span>
       ),
@@ -75,7 +75,7 @@ export function ErrorsTable({ errors, isLoading = false }: ErrorsTableProps) {
       cell: ({ row }) => {
         const d = new Date(row.original.firstSeenAt);
         return (
-          <span className="text-xs font-normal whitespace-nowrap text-foreground">
+          <span className="text-foreground text-xs font-normal whitespace-nowrap">
             {d.toLocaleDateString([], { month: "short", day: "numeric" })}
           </span>
         );
@@ -87,7 +87,7 @@ export function ErrorsTable({ errors, isLoading = false }: ErrorsTableProps) {
       cell: ({ row }) => {
         const d = new Date(row.original.lastSeenAt);
         return (
-          <span className="text-xs font-normal whitespace-nowrap text-foreground">
+          <span className="text-foreground text-xs font-normal whitespace-nowrap">
             {d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
           </span>
         );

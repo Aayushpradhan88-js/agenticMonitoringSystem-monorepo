@@ -64,10 +64,10 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
       header: "Project name",
       cell: ({ row }) => (
         <div className="flex flex-col">
-          <span className="cursor-pointer text-xs font-bold text-foreground hover:underline">
+          <span className="text-foreground cursor-pointer text-xs font-bold hover:underline">
             {row.original.name}
           </span>
-          <span className="max-w-[260px] truncate text-[11px] font-normal text-foreground">
+          <span className="text-foreground max-w-[260px] truncate text-[11px] font-normal">
             {row.original.description}
           </span>
         </div>
@@ -77,7 +77,7 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
       accessorKey: "environment",
       header: "Environment",
       cell: ({ row }) => (
-        <span className="rounded-md border border-border bg-muted px-2 py-0.5 text-[11px] font-semibold text-foreground uppercase">
+        <span className="border-border bg-muted text-foreground rounded-md border px-2 py-0.5 text-[11px] font-semibold uppercase">
           {row.original.environment}
         </span>
       ),
@@ -86,8 +86,8 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
       accessorKey: "monitorsCount",
       header: "Monitors",
       cell: ({ row }) => (
-        <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
-          <Activity className="size-3 text-foreground" />
+        <div className="text-foreground flex items-center gap-1.5 text-xs font-semibold">
+          <Activity className="text-foreground size-3" />
           <span>{row.original.monitorsCount} active</span>
         </div>
       ),
@@ -108,7 +108,7 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
             <span>{cnt} outage</span>
           </span>
         ) : (
-          <span className="text-xs font-medium text-foreground">0</span>
+          <span className="text-foreground text-xs font-medium">0</span>
         );
       },
     },
@@ -117,11 +117,11 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
       header: "Last event",
       cell: ({ row }) => {
         if (!row.original.lastEventAt) {
-          return <span className="text-xs font-normal text-foreground">No events yet</span>;
+          return <span className="text-foreground text-xs font-normal">No events yet</span>;
         }
         const d = new Date(row.original.lastEventAt);
         return (
-          <span className="text-xs font-normal whitespace-nowrap text-foreground">
+          <span className="text-foreground text-xs font-normal whitespace-nowrap">
             {d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
           </span>
         );
@@ -158,47 +158,47 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
 
       {/* New Project Dialog */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="rounded-md border border-border bg-card p-6 shadow-none sm:max-w-[440px]">
+        <DialogContent className="border-border bg-card rounded-md border p-6 shadow-none sm:max-w-[440px]">
           <DialogHeader className="space-y-2">
-            <DialogTitle className="text-left text-base font-bold text-foreground">
+            <DialogTitle className="text-foreground text-left text-base font-bold">
               Create new project
             </DialogTitle>
-            <DialogDescription className="text-left text-xs font-normal text-foreground">
+            <DialogDescription className="text-foreground text-left text-xs font-normal">
               Register a client or internal project to track uptime, APM and errors.
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleCreateProject} className="mt-2 space-y-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-foreground">Project name</label>
+              <label className="text-foreground text-xs font-bold">Project name</label>
               <Input
                 placeholder="e.g. Payment Gateway Service"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="h-8 rounded-md border-border text-xs font-medium text-foreground placeholder:text-foreground"
+                className="border-border text-foreground placeholder:text-foreground h-8 rounded-md text-xs font-medium"
                 required
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-foreground">Environment</label>
+              <label className="text-foreground text-xs font-bold">Environment</label>
               <Select
                 value={environment}
                 onValueChange={(val) => {
                   if (val) setEnvironment(val as ProjectEnvironment);
                 }}
               >
-                <SelectTrigger className="h-8 rounded-md border-border bg-card text-xs font-medium text-foreground">
+                <SelectTrigger className="border-border bg-card text-foreground h-8 rounded-md text-xs font-medium">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="rounded-md border-border bg-card text-xs text-foreground shadow-none">
-                  <SelectItem value="production" className="text-xs font-medium text-foreground">
+                <SelectContent className="border-border bg-card text-foreground rounded-md text-xs shadow-none">
+                  <SelectItem value="production" className="text-foreground text-xs font-medium">
                     Production
                   </SelectItem>
-                  <SelectItem value="staging" className="text-xs font-medium text-foreground">
+                  <SelectItem value="staging" className="text-foreground text-xs font-medium">
                     Staging
                   </SelectItem>
-                  <SelectItem value="development" className="text-xs font-medium text-foreground">
+                  <SelectItem value="development" className="text-foreground text-xs font-medium">
                     Development
                   </SelectItem>
                 </SelectContent>
@@ -206,12 +206,12 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-foreground">Description</label>
+              <label className="text-foreground text-xs font-bold">Description</label>
               <Input
                 placeholder="Brief summary of service responsibilities"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="h-8 rounded-md border-border text-xs font-medium text-foreground placeholder:text-foreground"
+                className="border-border text-foreground placeholder:text-foreground h-8 rounded-md text-xs font-medium"
               />
             </div>
 
@@ -220,7 +220,7 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
                 type="button"
                 variant="outline"
                 onClick={() => setDialogOpen(false)}
-                className="h-8 rounded-md border-border text-xs font-semibold text-foreground hover:bg-accent"
+                className="border-border text-foreground hover:bg-accent h-8 rounded-md text-xs font-semibold"
               >
                 Cancel
               </Button>

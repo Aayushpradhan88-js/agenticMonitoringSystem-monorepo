@@ -42,10 +42,10 @@ Calling `init()` again is ignored.
 
 ### What gets captured
 
-| Source | How |
-| --- | --- |
-| Spans | `TracerProvider` + `BatchSpanProcessor`, `ParentBased(TraceIdRatioBased(sample_rate))` sampler |
-| Logs  | OTel `LoggingHandler` on the root logger at `WARNING`; `logger.exception()` carries `exception.*` attributes |
+| Source               | How                                                                                                                                                                                                                                                            |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Spans                | `TracerProvider` + `BatchSpanProcessor`, `ParentBased(TraceIdRatioBased(sample_rate))` sampler                                                                                                                                                                 |
+| Logs                 | OTel `LoggingHandler` on the root logger at `WARNING`; `logger.exception()` carries `exception.*` attributes                                                                                                                                                   |
 | Unhandled exceptions | `sys.excepthook`, `threading.excepthook`, and the running asyncio loop at `init()` time (call `dp24x7.capture_asyncio_exceptions()` inside a loop started later). The exception is recorded on a span with status ERROR, flushed, then the previous hook runs. |
 
 Resource attributes sent: `service.name`, `service.version` (release), `deployment.environment.name`,

@@ -14,14 +14,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     <div className="bg-background flex h-screen w-full overflow-hidden">
       {/* Desktop Sidebar */}
       <div className="hidden h-full shrink-0 md:flex">
-        <Suspense fallback={<div className="h-full w-56 border-r border-border bg-card" />}>
+        <Suspense fallback={<div className="border-border bg-card h-full w-56 border-r" />}>
           <DashboardSidebar />
         </Suspense>
       </div>
 
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <Suspense fallback={<div className="h-14 border-b border-border bg-card" />}>
+        <Suspense fallback={<div className="border-border bg-card h-14 border-b" />}>
           <Topbar />
         </Suspense>
         <main className="flex-1 overflow-y-auto p-4 focus:outline-none sm:p-5">

@@ -42,7 +42,7 @@ export function IncidentDetailClient({ incident, failedChecks }: IncidentDetailC
       cell: ({ row }) => {
         const d = new Date(row.original.timestamp);
         return (
-          <span className="text-xs font-semibold text-foreground">
+          <span className="text-foreground text-xs font-semibold">
             {d.toLocaleDateString([], { month: "short", day: "numeric" })}{" "}
             {d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
           </span>
@@ -67,14 +67,14 @@ export function IncidentDetailClient({ incident, failedChecks }: IncidentDetailC
       accessorKey: "responseTime",
       header: "Response time",
       cell: ({ row }) => (
-        <span className="text-xs font-bold text-foreground">{row.original.responseTime} ms</span>
+        <span className="text-foreground text-xs font-bold">{row.original.responseTime} ms</span>
       ),
     },
     {
       accessorKey: "errorMessage",
       header: "Probe error details",
       cell: ({ row }) => (
-        <span className="text-xs font-medium text-foreground">
+        <span className="text-foreground text-xs font-medium">
           {row.original.errorMessage || "Unknown error"}
         </span>
       ),
@@ -88,7 +88,7 @@ export function IncidentDetailClient({ incident, failedChecks }: IncidentDetailC
           <Button
             variant="outline"
             size="sm"
-            className="h-8 gap-1 rounded-md border-border px-2.5 text-xs font-semibold text-foreground hover:bg-accent"
+            className="border-border text-foreground hover:bg-accent h-8 gap-1 rounded-md px-2.5 text-xs font-semibold"
           >
             <ArrowLeft className="size-3.5" />
             <span>All incidents</span>
@@ -118,27 +118,27 @@ export function IncidentDetailClient({ incident, failedChecks }: IncidentDetailC
           label="Project"
           value={incident.projectName}
           description="Affected project cluster"
-          icon={<FolderKanban className="size-4 text-foreground" />}
+          icon={<FolderKanban className="text-foreground size-4" />}
         />
         <StatCard
           label="Monitor"
           value={incident.monitorName}
           description="Target endpoint probe"
-          icon={<Activity className="size-4 text-foreground" />}
+          icon={<Activity className="text-foreground size-4" />}
         />
         <StatCard
           label="Duration"
           value={incident.duration}
           statusColor={status === "open" ? "red" : "green"}
           description="Total elapsed downtime"
-          icon={<Clock className="size-4 text-foreground" />}
+          icon={<Clock className="text-foreground size-4" />}
         />
         <StatCard
           label="Status"
           value={status === "open" ? "Active outage" : "Remediated"}
           statusColor={status === "open" ? "red" : "green"}
           description="Current operational state"
-          icon={<AlertTriangle className="size-4 text-foreground" />}
+          icon={<AlertTriangle className="text-foreground size-4" />}
         />
       </div>
 
@@ -150,12 +150,12 @@ export function IncidentDetailClient({ incident, failedChecks }: IncidentDetailC
       />
 
       {/* Vertical Timeline */}
-      <div className="space-y-4 rounded-md border border-border bg-card p-6">
-        <h2 className="border-b border-border pb-3 text-base font-bold text-foreground">
+      <div className="border-border bg-card space-y-4 rounded-md border p-6">
+        <h2 className="border-border text-foreground border-b pb-3 text-base font-bold">
           Incident timeline & escalation log
         </h2>
 
-        <div className="relative space-y-6 pl-6 before:absolute before:top-2 before:bottom-2 before:left-2 before:w-[2px] before:bg-border">
+        <div className="before:bg-border relative space-y-6 pl-6 before:absolute before:top-2 before:bottom-2 before:left-2 before:w-[2px]">
           {incident.timeline.map((event) => {
             const isAlert = event.type === "alert";
             const isFailed = event.type === "failed";
@@ -176,8 +176,8 @@ export function IncidentDetailClient({ incident, failedChecks }: IncidentDetailC
 
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-foreground">{event.title}</span>
-                    <span className="text-[11px] font-semibold text-foreground">
+                    <span className="text-foreground text-xs font-bold">{event.title}</span>
+                    <span className="text-foreground text-[11px] font-semibold">
                       {new Date(event.timestamp).toLocaleTimeString([], {
                         hour: "2-digit",
                         minute: "2-digit",
@@ -185,7 +185,7 @@ export function IncidentDetailClient({ incident, failedChecks }: IncidentDetailC
                       })}
                     </span>
                   </div>
-                  <p className="text-xs leading-relaxed font-normal text-foreground">
+                  <p className="text-foreground text-xs leading-relaxed font-normal">
                     {event.description}
                   </p>
                 </div>
@@ -197,7 +197,7 @@ export function IncidentDetailClient({ incident, failedChecks }: IncidentDetailC
 
       {/* Table of Failed Checks */}
       <div className="space-y-3">
-        <h2 className="text-base font-bold tracking-tight text-foreground">
+        <h2 className="text-foreground text-base font-bold tracking-tight">
           Failed probe checks during incident
         </h2>
         <DataTable

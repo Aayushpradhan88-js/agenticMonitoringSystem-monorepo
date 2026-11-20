@@ -49,10 +49,10 @@ export function MonitorsTable({
         const m = row.original;
         return (
           <div className="flex flex-col">
-            <span className="cursor-pointer text-xs font-bold text-foreground hover:underline">
+            <span className="text-foreground cursor-pointer text-xs font-bold hover:underline">
               {m.name}
             </span>
-            <span className="text-[11px] font-normal text-foreground">
+            <span className="text-foreground text-[11px] font-normal">
               {m.method} • Every {m.intervalMinutes}m
             </span>
           </div>
@@ -63,7 +63,7 @@ export function MonitorsTable({
       accessorKey: "projectName",
       header: "Project",
       cell: ({ row }) => (
-        <span className="text-xs font-semibold text-foreground">{row.original.projectName}</span>
+        <span className="text-foreground text-xs font-semibold">{row.original.projectName}</span>
       ),
     },
     {
@@ -71,7 +71,7 @@ export function MonitorsTable({
       header: "URL Endpoint",
       cell: ({ row }) => (
         <span
-          className="block max-w-[220px] truncate font-mono text-[11px] font-normal text-foreground"
+          className="text-foreground block max-w-[220px] truncate font-mono text-[11px] font-normal"
           title={row.original.url}
         >
           {row.original.url}
@@ -103,7 +103,9 @@ export function MonitorsTable({
       accessorKey: "avgResponseTime",
       header: "Avg response",
       cell: ({ row }) => (
-        <span className="text-xs font-semibold text-foreground">{row.original.avgResponseTime} ms</span>
+        <span className="text-foreground text-xs font-semibold">
+          {row.original.avgResponseTime} ms
+        </span>
       ),
     },
     {
@@ -111,11 +113,11 @@ export function MonitorsTable({
       header: "Last check",
       cell: ({ row }) => {
         if (!row.original.lastCheckedAt) {
-          return <span className="text-xs font-normal text-foreground">Not yet</span>;
+          return <span className="text-foreground text-xs font-normal">Not yet</span>;
         }
         const d = new Date(row.original.lastCheckedAt);
         return (
-          <span className="text-xs font-normal whitespace-nowrap text-foreground">
+          <span className="text-foreground text-xs font-normal whitespace-nowrap">
             {d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
           </span>
         );
@@ -130,18 +132,18 @@ export function MonitorsTable({
           <div onClick={(e) => e.stopPropagation()}>
             <DropdownMenu>
               <DropdownMenuTrigger
-                className="flex size-7 cursor-pointer items-center justify-center rounded-md text-foreground hover:bg-accent"
+                className="text-foreground hover:bg-accent flex size-7 cursor-pointer items-center justify-center rounded-md"
                 aria-label="Actions"
               >
                 <MoreHorizontal className="size-4" />
               </DropdownMenuTrigger>
               <DropdownMenuContent
                 align="end"
-                className="w-36 rounded-md border border-border bg-card p-1 text-xs shadow-none"
+                className="border-border bg-card w-36 rounded-md border p-1 text-xs shadow-none"
               >
                 <DropdownMenuItem
                   onClick={() => router.push(`/dashboard/monitors/${m.id}`)}
-                  className="cursor-pointer text-xs font-semibold text-foreground hover:bg-accent"
+                  className="text-foreground hover:bg-accent cursor-pointer text-xs font-semibold"
                 >
                   <ExternalLink className="mr-2 size-3.5" />
                   View details
@@ -149,11 +151,15 @@ export function MonitorsTable({
                 <DropdownMenuItem
                   onClick={() =>
                     run(
-                      () => api("POST", `/monitors/${m.id}/${m.status === "paused" ? "resume" : "pause"}`),
+                      () =>
+                        api(
+                          "POST",
+                          `/monitors/${m.id}/${m.status === "paused" ? "resume" : "pause"}`,
+                        ),
                       m.status === "paused" ? `Resumed ${m.name}` : `Paused ${m.name}`,
                     )
                   }
-                  className="cursor-pointer text-xs font-semibold text-foreground hover:bg-accent"
+                  className="text-foreground hover:bg-accent cursor-pointer text-xs font-semibold"
                 >
                   {m.status === "paused" ? (
                     <>
@@ -162,7 +168,7 @@ export function MonitorsTable({
                     </>
                   ) : (
                     <>
-                      <Pause className="mr-2 size-3.5 text-foreground" />
+                      <Pause className="text-foreground mr-2 size-3.5" />
                       Pause check
                     </>
                   )}

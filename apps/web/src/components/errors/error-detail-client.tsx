@@ -46,7 +46,7 @@ export function ErrorDetailClient({ error, occurrencesSeries }: ErrorDetailClien
           <Button
             variant="outline"
             size="sm"
-            className="h-8 gap-1 rounded-md border-border px-2.5 text-xs font-semibold text-foreground hover:bg-accent"
+            className="border-border text-foreground hover:bg-accent h-8 gap-1 rounded-md px-2.5 text-xs font-semibold"
           >
             <ArrowLeft className="size-3.5" />
             <span>All errors</span>
@@ -65,7 +65,7 @@ export function ErrorDetailClient({ error, occurrencesSeries }: ErrorDetailClien
           size="sm"
           onClick={handleIgnore}
           disabled={status === "ignored"}
-          className="h-8 gap-1.5 rounded-md border-border text-xs font-semibold text-foreground hover:bg-accent"
+          className="border-border text-foreground hover:bg-accent h-8 gap-1.5 rounded-md text-xs font-semibold"
         >
           <EyeOff className="size-3.5" />
           <span>Ignore</span>
@@ -87,19 +87,19 @@ export function ErrorDetailClient({ error, occurrencesSeries }: ErrorDetailClien
           label="Occurrences"
           value={error.occurrences.toLocaleString()}
           description="Total exceptions captured"
-          icon={<Bug className="size-4 text-foreground" />}
+          icon={<Bug className="text-foreground size-4" />}
         />
         <StatCard
           label="Users affected"
           value={error.usersAffected}
           description="Distinct client sessions impacted"
-          icon={<Users className="size-4 text-foreground" />}
+          icon={<Users className="text-foreground size-4" />}
         />
         <StatCard
           label="Project"
           value={error.projectName}
           description={`Environment: ${error.environment}`}
-          icon={<Layers className="size-4 text-foreground" />}
+          icon={<Layers className="text-foreground size-4" />}
         />
         <StatCard
           label="Last seen"
@@ -111,7 +111,7 @@ export function ErrorDetailClient({ error, occurrencesSeries }: ErrorDetailClien
             month: "short",
             day: "numeric",
           })}`}
-          icon={<Clock className="size-4 text-foreground" />}
+          icon={<Clock className="text-foreground size-4" />}
         />
       </div>
 
@@ -133,13 +133,15 @@ export function ErrorDetailClient({ error, occurrencesSeries }: ErrorDetailClien
       />
 
       {/* Stack Trace block */}
-      <div className="space-y-3 rounded-md border border-border bg-card p-5">
-        <div className="flex items-center justify-between border-b border-border pb-2">
-          <h2 className="text-xs font-bold tracking-wider text-foreground uppercase">Stack trace</h2>
+      <div className="border-border bg-card space-y-3 rounded-md border p-5">
+        <div className="border-border flex items-center justify-between border-b pb-2">
+          <h2 className="text-foreground text-xs font-bold tracking-wider uppercase">
+            Stack trace
+          </h2>
           <CopyButton value={error.stackTrace} label="Trace" />
         </div>
 
-        <div className="overflow-x-auto rounded-md border border-border bg-card p-3 font-mono text-xs leading-relaxed text-foreground">
+        <div className="border-border bg-card text-foreground overflow-x-auto rounded-md border p-3 font-mono text-xs leading-relaxed">
           {stackLines.map((line, idx) => {
             const isTargetLine = idx === 2; // failing app frame
             return (
@@ -157,37 +159,37 @@ export function ErrorDetailClient({ error, occurrencesSeries }: ErrorDetailClien
       </div>
 
       {/* Request Details Table */}
-      <div className="space-y-4 rounded-md border border-border bg-card p-5">
-        <h2 className="border-b border-border pb-2 text-xs font-bold tracking-wider text-foreground uppercase">
+      <div className="border-border bg-card space-y-4 rounded-md border p-5">
+        <h2 className="border-border text-foreground border-b pb-2 text-xs font-bold tracking-wider uppercase">
           Triggering HTTP request context
         </h2>
 
         <div className="grid grid-cols-1 gap-4 font-mono text-xs md:grid-cols-2">
           <div>
-            <span className="mb-1 block font-sans font-bold text-foreground">Method & URL</span>
-            <div className="rounded-md border border-border bg-muted p-2 text-foreground">
+            <span className="text-foreground mb-1 block font-sans font-bold">Method & URL</span>
+            <div className="border-border bg-muted text-foreground rounded-md border p-2">
               <span className="mr-2 font-bold text-[#16a34a]">{error.request.method}</span>
               <span>{error.request.url}</span>
             </div>
           </div>
 
           <div>
-            <span className="mb-1 block font-sans font-bold text-foreground">User agent</span>
-            <div className="truncate rounded-md border border-border bg-muted p-2 text-foreground">
+            <span className="text-foreground mb-1 block font-sans font-bold">User agent</span>
+            <div className="border-border bg-muted text-foreground truncate rounded-md border p-2">
               {error.request.userAgent || "Mozilla/5.0"}
             </div>
           </div>
         </div>
 
         <div>
-          <span className="mb-2 block font-sans text-xs font-bold text-foreground">
+          <span className="text-foreground mb-2 block font-sans text-xs font-bold">
             HTTP headers captured
           </span>
-          <div className="space-y-1 rounded-md border border-border bg-muted p-3 font-mono text-xs">
+          <div className="border-border bg-muted space-y-1 rounded-md border p-3 font-mono text-xs">
             {Object.entries(error.request.headers).map(([k, v]) => (
               <div key={k} className="flex items-center gap-2">
-                <span className="font-bold text-foreground">{k}:</span>
-                <span className="truncate font-normal text-foreground">{v}</span>
+                <span className="text-foreground font-bold">{k}:</span>
+                <span className="text-foreground truncate font-normal">{v}</span>
               </div>
             ))}
           </div>
@@ -195,8 +197,8 @@ export function ErrorDetailClient({ error, occurrencesSeries }: ErrorDetailClien
       </div>
 
       {/* Recent Occurrences Table */}
-      <div className="space-y-3 rounded-md border border-border bg-card p-5">
-        <h2 className="border-b border-border pb-2 text-xs font-bold tracking-wider text-foreground uppercase">
+      <div className="border-border bg-card space-y-3 rounded-md border p-5">
+        <h2 className="border-border text-foreground border-b pb-2 text-xs font-bold tracking-wider uppercase">
           Recent occurrence events
         </h2>
 
@@ -226,16 +228,16 @@ export function ErrorDetailClient({ error, occurrencesSeries }: ErrorDetailClien
           ].map((item) => (
             <div
               key={item.id}
-              className="flex items-center justify-between rounded-md border border-border p-2.5 text-xs transition-colors hover:bg-accent"
+              className="border-border hover:bg-accent flex items-center justify-between rounded-md border p-2.5 text-xs transition-colors"
             >
               <div className="flex items-center gap-3">
-                <span className="font-mono font-bold text-foreground">{item.id}</span>
-                <span className="font-medium text-foreground">{item.time}</span>
-                <span className="rounded-md border border-border bg-card px-2 py-0.5 text-[11px] font-semibold text-foreground">
+                <span className="text-foreground font-mono font-bold">{item.id}</span>
+                <span className="text-foreground font-medium">{item.time}</span>
+                <span className="border-border bg-card text-foreground rounded-md border px-2 py-0.5 text-[11px] font-semibold">
                   {item.release}
                 </span>
               </div>
-              <div className="flex items-center gap-4 text-foreground">
+              <div className="text-foreground flex items-center gap-4">
                 <span className="font-mono">{item.user}</span>
                 <span className="font-mono">{item.ip}</span>
               </div>

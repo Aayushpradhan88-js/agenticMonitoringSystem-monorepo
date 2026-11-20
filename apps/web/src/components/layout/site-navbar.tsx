@@ -28,11 +28,11 @@ export function SiteNavbar() {
   const auth = useAuthState();
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border bg-card">
+    <header className="border-border bg-card sticky top-0 z-50 w-full border-b">
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
         <Link
           href="/"
-          className="flex items-center gap-2 text-sm font-bold tracking-tight text-foreground hover:opacity-80"
+          className="text-foreground flex items-center gap-2 text-sm font-bold tracking-tight hover:opacity-80"
         >
           <div className="flex size-6 items-center justify-center rounded-md bg-[#16a34a] text-white">
             <Activity className="size-3.5" />
@@ -59,7 +59,7 @@ export function SiteNavbar() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-8 rounded-md px-3 text-xs font-semibold text-foreground hover:bg-accent hover:text-foreground"
+                  className="text-foreground hover:bg-accent hover:text-foreground h-8 rounded-md px-3 text-xs font-semibold"
                 >
                   Log in
                 </Button>
@@ -68,7 +68,7 @@ export function SiteNavbar() {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-8 rounded-md border-border px-3 text-xs font-bold text-foreground hover:bg-accent hover:text-foreground"
+                  className="border-border text-foreground hover:bg-accent hover:text-foreground h-8 rounded-md px-3 text-xs font-bold"
                 >
                   Get started
                 </Button>

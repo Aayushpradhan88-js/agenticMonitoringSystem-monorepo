@@ -98,13 +98,15 @@ export function AlertRulesClient({ initialRules, initialChannels, logs }: AlertR
     {
       accessorKey: "name",
       header: "Rule name",
-      cell: ({ row }) => <span className="text-xs font-bold text-foreground">{row.original.name}</span>,
+      cell: ({ row }) => (
+        <span className="text-foreground text-xs font-bold">{row.original.name}</span>
+      ),
     },
     {
       accessorKey: "metric",
       header: "Metric",
       cell: ({ row }) => (
-        <span className="rounded-md border border-border bg-muted px-2 py-0.5 text-xs font-semibold text-foreground capitalize">
+        <span className="border-border bg-muted text-foreground rounded-md border px-2 py-0.5 text-xs font-semibold capitalize">
           {row.original.metric.replace("_", " ")}
         </span>
       ),
@@ -113,7 +115,7 @@ export function AlertRulesClient({ initialRules, initialChannels, logs }: AlertR
       id: "condition",
       header: "Condition",
       cell: ({ row }) => (
-        <span className="font-mono text-xs font-semibold text-foreground">
+        <span className="text-foreground font-mono text-xs font-semibold">
           {row.original.operator} {row.original.threshold} {row.original.unit}
         </span>
       ),
@@ -122,21 +124,25 @@ export function AlertRulesClient({ initialRules, initialChannels, logs }: AlertR
       accessorKey: "durationMinutes",
       header: "For duration",
       cell: ({ row }) => (
-        <span className="text-xs font-medium text-foreground">{row.original.durationMinutes} min</span>
+        <span className="text-foreground text-xs font-medium">
+          {row.original.durationMinutes} min
+        </span>
       ),
     },
     {
       accessorKey: "cooldownMinutes",
       header: "Cooldown",
       cell: ({ row }) => (
-        <span className="text-xs font-medium text-foreground">{row.original.cooldownMinutes} min</span>
+        <span className="text-foreground text-xs font-medium">
+          {row.original.cooldownMinutes} min
+        </span>
       ),
     },
     {
       accessorKey: "channels",
       header: "Channels",
       cell: ({ row }) => (
-        <span className="text-xs font-semibold text-foreground">
+        <span className="text-foreground text-xs font-semibold">
           {row.original.channels.length} destination(s)
         </span>
       ),
@@ -156,7 +162,7 @@ export function AlertRulesClient({ initialRules, initialChannels, logs }: AlertR
             aria-label="Toggle rule"
           >
             <span
-              className={`pointer-events-none inline-block size-4 transform rounded-full bg-card shadow ring-0 transition duration-200 ease-in-out ${
+              className={`bg-card pointer-events-none inline-block size-4 transform rounded-full shadow ring-0 transition duration-200 ease-in-out ${
                 rule.enabled ? "translate-x-4" : "translate-x-0"
               }`}
             />
@@ -173,13 +179,13 @@ export function AlertRulesClient({ initialRules, initialChannels, logs }: AlertR
       cell: ({ row }) => (
         <div className="flex items-center gap-2">
           {row.original.type === "email" ? (
-            <Mail className="size-3.5 text-foreground" />
+            <Mail className="text-foreground size-3.5" />
           ) : row.original.type === "slack" ? (
             <Hash className="size-3.5 text-[#2563eb]" />
           ) : (
             <Webhook className="size-3.5 text-[#2563eb]" />
           )}
-          <span className="text-xs font-bold text-foreground">{row.original.name}</span>
+          <span className="text-foreground text-xs font-bold">{row.original.name}</span>
         </div>
       ),
     },
@@ -187,14 +193,16 @@ export function AlertRulesClient({ initialRules, initialChannels, logs }: AlertR
       accessorKey: "type",
       header: "Type",
       cell: ({ row }) => (
-        <span className="text-xs font-bold text-foreground uppercase">{row.original.type}</span>
+        <span className="text-foreground text-xs font-bold uppercase">{row.original.type}</span>
       ),
     },
     {
       accessorKey: "destination",
       header: "Recipient / Destination",
       cell: ({ row }) => (
-        <span className="font-mono text-xs font-medium text-foreground">{row.original.destination}</span>
+        <span className="text-foreground font-mono text-xs font-medium">
+          {row.original.destination}
+        </span>
       ),
     },
     {
@@ -211,7 +219,7 @@ export function AlertRulesClient({ initialRules, initialChannels, logs }: AlertR
           size="sm"
           disabled={testingId === row.original.id}
           onClick={() => handleTestChannel(row.original)}
-          className="h-7 gap-1 border-border px-2 text-[11px] font-semibold text-foreground hover:bg-accent"
+          className="border-border text-foreground hover:bg-accent h-7 gap-1 px-2 text-[11px] font-semibold"
         >
           <Send className="size-3" />
           {testingId === row.original.id ? "Sending..." : "Send test"}
@@ -227,7 +235,7 @@ export function AlertRulesClient({ initialRules, initialChannels, logs }: AlertR
       cell: ({ row }) => {
         const d = new Date(row.original.timestamp);
         return (
-          <span className="text-xs font-semibold text-foreground">
+          <span className="text-foreground text-xs font-semibold">
             {d.toLocaleDateString([], { month: "short", day: "numeric" })}{" "}
             {d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
           </span>
@@ -238,21 +246,21 @@ export function AlertRulesClient({ initialRules, initialChannels, logs }: AlertR
       accessorKey: "ruleName",
       header: "Triggered rule",
       cell: ({ row }) => (
-        <span className="text-xs font-bold text-foreground">{row.original.ruleName}</span>
+        <span className="text-foreground text-xs font-bold">{row.original.ruleName}</span>
       ),
     },
     {
       accessorKey: "projectName",
       header: "Project",
       cell: ({ row }) => (
-        <span className="text-xs font-semibold text-foreground">{row.original.projectName}</span>
+        <span className="text-foreground text-xs font-semibold">{row.original.projectName}</span>
       ),
     },
     {
       accessorKey: "channel",
       header: "Delivered to",
       cell: ({ row }) => (
-        <span className="text-xs font-medium text-foreground">{row.original.channel}</span>
+        <span className="text-foreground text-xs font-medium">{row.original.channel}</span>
       ),
     },
     {
@@ -265,7 +273,7 @@ export function AlertRulesClient({ initialRules, initialChannels, logs }: AlertR
       header: "Alert payload message",
       cell: ({ row }) => (
         <span
-          className="block max-w-[320px] truncate text-xs font-normal text-foreground"
+          className="text-foreground block max-w-[320px] truncate text-xs font-normal"
           title={row.original.message}
         >
           {row.original.message}
@@ -289,22 +297,22 @@ export function AlertRulesClient({ initialRules, initialChannels, logs }: AlertR
       </PageHeader>
 
       <Tabs defaultValue="rules" className="w-full space-y-5">
-        <TabsList className="h-9 rounded-md border border-border bg-muted p-1">
+        <TabsList className="border-border bg-muted h-9 rounded-md border p-1">
           <TabsTrigger
             value="rules"
-            className="rounded-md px-4 py-1 text-xs font-bold text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground"
+            className="text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground rounded-md px-4 py-1 text-xs font-bold"
           >
             Rules ({rules.length})
           </TabsTrigger>
           <TabsTrigger
             value="channels"
-            className="rounded-md px-4 py-1 text-xs font-bold text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground"
+            className="text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground rounded-md px-4 py-1 text-xs font-bold"
           >
             Channels ({channels.length})
           </TabsTrigger>
           <TabsTrigger
             value="history"
-            className="rounded-md px-4 py-1 text-xs font-bold text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground"
+            className="text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground rounded-md px-4 py-1 text-xs font-bold"
           >
             History ({logs.length})
           </TabsTrigger>
@@ -329,7 +337,7 @@ export function AlertRulesClient({ initialRules, initialChannels, logs }: AlertR
               variant="outline"
               size="sm"
               onClick={() => setChannelDialogOpen(true)}
-              className="h-8 gap-1.5 rounded-md border-border text-xs font-semibold text-foreground hover:bg-accent"
+              className="border-border text-foreground hover:bg-accent h-8 gap-1.5 rounded-md text-xs font-semibold"
             >
               <Plus className="size-3.5" />
               <span>Add channel</span>
@@ -360,47 +368,47 @@ export function AlertRulesClient({ initialRules, initialChannels, logs }: AlertR
 
       {/* Add Channel Dialog */}
       <Dialog open={channelDialogOpen} onOpenChange={setChannelDialogOpen}>
-        <DialogContent className="rounded-md border border-border bg-card p-6 shadow-none sm:max-w-[420px]">
+        <DialogContent className="border-border bg-card rounded-md border p-6 shadow-none sm:max-w-[420px]">
           <DialogHeader className="space-y-2">
-            <DialogTitle className="text-left text-base font-bold text-foreground">
+            <DialogTitle className="text-foreground text-left text-base font-bold">
               Add notification channel
             </DialogTitle>
-            <DialogDescription className="text-left text-xs font-normal text-foreground">
+            <DialogDescription className="text-foreground text-left text-xs font-normal">
               Send notifications when alert thresholds are breached.
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleAddChannel} className="mt-2 space-y-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-foreground">Channel name</label>
+              <label className="text-foreground text-xs font-bold">Channel name</label>
               <Input
                 placeholder="e.g. SRE Urgent Alerts"
                 value={channelName}
                 onChange={(e) => setChannelName(e.target.value)}
-                className="h-8 rounded-md border-border text-xs font-medium text-foreground placeholder:text-foreground"
+                className="border-border text-foreground placeholder:text-foreground h-8 rounded-md text-xs font-medium"
                 required
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-foreground">Channel type</label>
+              <label className="text-foreground text-xs font-bold">Channel type</label>
               <Select
                 value={channelType}
                 onValueChange={(val) => {
                   if (val) setChannelType(val as Channel["type"]);
                 }}
               >
-                <SelectTrigger className="h-8 rounded-md border-border bg-card text-xs font-medium text-foreground">
+                <SelectTrigger className="border-border bg-card text-foreground h-8 rounded-md text-xs font-medium">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="rounded-md border-border bg-card text-xs text-foreground shadow-none">
-                  <SelectItem value="email" className="text-xs font-medium text-foreground">
+                <SelectContent className="border-border bg-card text-foreground rounded-md text-xs shadow-none">
+                  <SelectItem value="email" className="text-foreground text-xs font-medium">
                     Email address
                   </SelectItem>
-                  <SelectItem value="slack" className="text-xs font-medium text-foreground">
+                  <SelectItem value="slack" className="text-foreground text-xs font-medium">
                     Slack incoming webhook
                   </SelectItem>
-                  <SelectItem value="webhook" className="text-xs font-medium text-foreground">
+                  <SelectItem value="webhook" className="text-foreground text-xs font-medium">
                     Webhook (JSON POST)
                   </SelectItem>
                 </SelectContent>
@@ -408,7 +416,7 @@ export function AlertRulesClient({ initialRules, initialChannels, logs }: AlertR
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-foreground">Destination</label>
+              <label className="text-foreground text-xs font-bold">Destination</label>
               <Input
                 placeholder={
                   channelType === "email"
@@ -419,19 +427,21 @@ export function AlertRulesClient({ initialRules, initialChannels, logs }: AlertR
                 }
                 value={channelDestination}
                 onChange={(e) => setChannelDestination(e.target.value)}
-                className="h-8 rounded-md border-border font-mono text-xs font-medium text-foreground placeholder:text-foreground"
+                className="border-border text-foreground placeholder:text-foreground h-8 rounded-md font-mono text-xs font-medium"
                 required
               />
             </div>
 
             {channelType === "webhook" && (
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-foreground">Signing secret (optional)</label>
+                <label className="text-foreground text-xs font-bold">
+                  Signing secret (optional)
+                </label>
                 <Input
                   placeholder="Used for the X-DP-Signature header"
                   value={channelSecret}
                   onChange={(e) => setChannelSecret(e.target.value)}
-                  className="h-8 rounded-md border-border font-mono text-xs font-medium text-foreground placeholder:text-foreground"
+                  className="border-border text-foreground placeholder:text-foreground h-8 rounded-md font-mono text-xs font-medium"
                 />
               </div>
             )}
@@ -441,7 +451,7 @@ export function AlertRulesClient({ initialRules, initialChannels, logs }: AlertR
                 type="button"
                 variant="outline"
                 onClick={() => setChannelDialogOpen(false)}
-                className="h-8 rounded-md border-border text-xs font-semibold text-foreground hover:bg-accent"
+                className="border-border text-foreground hover:bg-accent h-8 rounded-md text-xs font-semibold"
               >
                 Cancel
               </Button>

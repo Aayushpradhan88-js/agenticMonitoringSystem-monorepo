@@ -20,7 +20,13 @@ interface AIInsightCardProps {
 // The worker generates insights in the background; poll while one is pending.
 const POLL_MS = 3000;
 
-export function AIInsightCard({ title, path, generatePath, generateBody, emptyText }: AIInsightCardProps) {
+export function AIInsightCard({
+  title,
+  path,
+  generatePath,
+  generateBody,
+  emptyText,
+}: AIInsightCardProps) {
   const [data, setData] = useState<AIInsightResponse | null>(null);
   const [requesting, setRequesting] = useState(false);
   const [poll, setPoll] = useState(0);
@@ -55,9 +61,9 @@ export function AIInsightCard({ title, path, generatePath, generateBody, emptyTe
 
   const insight = data?.insight;
   return (
-    <div className="space-y-3 rounded-md border border-border bg-card p-6">
-      <div className="flex items-center justify-between border-b border-border pb-3">
-        <h2 className="flex items-center gap-2 text-base font-bold text-foreground">
+    <div className="border-border bg-card space-y-3 rounded-md border p-6">
+      <div className="border-border flex items-center justify-between border-b pb-3">
+        <h2 className="text-foreground flex items-center gap-2 text-base font-bold">
           <Sparkles className="size-4 text-[#7c3aed]" />
           {title}
         </h2>
@@ -67,35 +73,42 @@ export function AIInsightCard({ title, path, generatePath, generateBody, emptyTe
             size="sm"
             onClick={generate}
             disabled={requesting || pending}
-            className="h-8 gap-1.5 rounded-md border-border px-2.5 text-xs font-semibold text-foreground hover:bg-accent"
+            className="border-border text-foreground hover:bg-accent h-8 gap-1.5 rounded-md px-2.5 text-xs font-semibold"
           >
-            {pending ? <Loader2 className="size-3.5 animate-spin" /> : <RefreshCw className="size-3.5" />}
+            {pending ? (
+              <Loader2 className="size-3.5 animate-spin" />
+            ) : (
+              <RefreshCw className="size-3.5" />
+            )}
             <span>{insight ? "Regenerate" : "Generate"}</span>
           </Button>
         )}
       </div>
 
       {!data ? (
-        <p className="text-xs text-foreground">Loading…</p>
+        <p className="text-foreground text-xs">Loading…</p>
       ) : !data.enabled && !insight ? (
-        <p className="text-xs text-foreground">
-          AI is turned off. Set <code className="font-mono">AI_SERVICE_URL</code> on the API and worker to enable it.
+        <p className="text-foreground text-xs">
+          AI is turned off. Set <code className="font-mono">AI_SERVICE_URL</code> on the API and
+          worker to enable it.
         </p>
       ) : !insight ? (
-        <p className="text-xs text-foreground">{emptyText}</p>
+        <p className="text-foreground text-xs">{emptyText}</p>
       ) : insight.status === "pending" ? (
-        <p className="flex items-center gap-2 text-xs text-foreground">
-          <Loader2 className="size-3.5 animate-spin" /> Generating with {insight.model}. A local model can take up to a minute.
+        <p className="text-foreground flex items-center gap-2 text-xs">
+          <Loader2 className="size-3.5 animate-spin" /> Generating with {insight.model}. A local
+          model can take up to a minute.
         </p>
       ) : insight.status === "failed" ? (
         <p className="text-xs font-medium text-[#dc2626]">Generation failed: {insight.error}</p>
       ) : (
         <>
           <Markdown text={insight.content ?? ""} />
-          <p className="text-[11px] font-medium text-foreground">
+          <p className="text-foreground text-[11px] font-medium">
             {insight.model}
             {insight.latencyMs != null && ` · ${(insight.latencyMs / 1000).toFixed(1)} s`}
-            {insight.completedAt && ` · ${new Date(insight.completedAt).toLocaleString()}`} · AI-generated, verify before acting
+            {insight.completedAt && ` · ${new Date(insight.completedAt).toLocaleString()}`} ·
+            AI-generated, verify before acting
           </p>
         </>
       )}
@@ -113,9 +126,13 @@ function Markdown({ text }: { text: string }) {
     const items = list.items.map((it, i) => <li key={i}>{inline(it)}</li>);
     blocks.push(
       list.ordered ? (
-        <ol key={blocks.length} className="list-decimal space-y-1 pl-5">{items}</ol>
+        <ol key={blocks.length} className="list-decimal space-y-1 pl-5">
+          {items}
+        </ol>
       ) : (
-        <ul key={blocks.length} className="list-disc space-y-1 pl-5">{items}</ul>
+        <ul key={blocks.length} className="list-disc space-y-1 pl-5">
+          {items}
+        </ul>
       ),
     );
     list = null;
@@ -135,7 +152,7 @@ function Markdown({ text }: { text: string }) {
     if (line) blocks.push(<p key={blocks.length}>{inline(line.replace(/^#+\s*/, ""))}</p>);
   }
   flush();
-  return <div className="space-y-2 text-xs leading-relaxed text-foreground">{blocks}</div>;
+  return <div className="text-foreground space-y-2 text-xs leading-relaxed">{blocks}</div>;
 }
 
 function inline(s: string): React.ReactNode[] {
@@ -143,7 +160,9 @@ function inline(s: string): React.ReactNode[] {
     part.startsWith("**") && part.endsWith("**") ? (
       <strong key={i}>{part.slice(2, -2)}</strong>
     ) : part.startsWith("`") && part.endsWith("`") ? (
-      <code key={i} className="rounded bg-muted px-1 font-mono">{part.slice(1, -1)}</code>
+      <code key={i} className="bg-muted rounded px-1 font-mono">
+        {part.slice(1, -1)}
+      </code>
     ) : (
       part
     ),

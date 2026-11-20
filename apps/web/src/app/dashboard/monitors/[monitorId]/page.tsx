@@ -1,11 +1,6 @@
 import React from "react";
 import { notFound } from "next/navigation";
-import {
-  getMonitorById,
-  getMonitorChecks,
-  getIncidents,
-  getMonitorTimeSeries,
-} from "@/lib/api";
+import { getMonitorById, getMonitorChecks, getIncidents, getMonitorTimeSeries } from "@/lib/api";
 import { MonitorDetailClient } from "@/components/monitors/monitor-detail-client";
 
 export default async function MonitorDetailPage({

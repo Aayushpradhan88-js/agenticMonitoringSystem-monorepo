@@ -71,7 +71,7 @@ export function MetricAreaChart({
     <ChartCard title={title} infoTooltip={infoTooltip} className={className} noData={noData}>
       <div className="flex w-full flex-col">
         {threshold && (
-          <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-foreground">
+          <div className="text-foreground mb-2 flex items-center gap-1.5 text-xs font-semibold">
             <span
               className="inline-block size-2 rounded-[1px]"
               style={{ backgroundColor: threshold.color || "#84cc16" }}
@@ -131,15 +131,15 @@ export function MetricAreaChart({
                 content={({ active, payload, label }) => {
                   if (!active || !payload?.length) return null;
                   return (
-                    <div className="rounded-md border border-border bg-card p-2.5 font-sans text-xs shadow-none">
-                      <div className="mb-1.5 border-b border-border pb-1 font-bold text-foreground">
+                    <div className="border-border bg-card rounded-md border p-2.5 font-sans text-xs shadow-none">
+                      <div className="border-border text-foreground mb-1.5 border-b pb-1 font-bold">
                         {label}
                       </div>
                       <div className="space-y-1">
                         {payload.map((item, i) => (
                           <div
                             key={i}
-                            className="flex items-center justify-between gap-4 font-medium text-foreground"
+                            className="text-foreground flex items-center justify-between gap-4 font-medium"
                           >
                             <span className="flex items-center gap-1.5">
                               <span
@@ -148,13 +148,13 @@ export function MetricAreaChart({
                               />
                               <span>{item.name}:</span>
                             </span>
-                            <span className="font-bold text-foreground">
+                            <span className="text-foreground font-bold">
                               {item.value} {unit}
                             </span>
                           </div>
                         ))}
                       </div>
-                      <div className="mt-2 border-t border-border pt-1 text-[11px] font-semibold text-foreground">
+                      <div className="border-border text-foreground mt-2 border-t pt-1 text-[11px] font-semibold">
                         Click to drill down
                       </div>
                     </div>
@@ -194,13 +194,13 @@ export function MetricAreaChart({
 
         {/* Legend */}
         {series.length > 0 && (
-          <div className="mt-3 flex flex-wrap items-center justify-center gap-4 border-t border-border pt-2">
+          <div className="border-border mt-3 flex flex-wrap items-center justify-center gap-4 border-t pt-2">
             {series.map((s, idx) => {
               const color = s.color || (idx === 0 ? "#2563eb" : idx === 1 ? "#0ea5e9" : "#16a34a");
               return (
                 <div
                   key={s.key}
-                  className="flex items-center gap-1.5 text-xs font-semibold text-foreground"
+                  className="text-foreground flex items-center gap-1.5 text-xs font-semibold"
                 >
                   <span className="size-2 rounded-[1px]" style={{ backgroundColor: color }} />
                   <span>{s.name}</span>

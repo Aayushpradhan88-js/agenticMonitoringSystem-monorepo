@@ -109,22 +109,22 @@ export function DataTable<TData, TValue>({
         <div className="flex flex-1 flex-wrap items-center gap-2">
           {searchKey ? (
             <div className="relative w-full max-w-xs">
-              <Search className="pointer-events-none absolute top-2.5 left-2.5 size-4 text-foreground" />
+              <Search className="text-foreground pointer-events-none absolute top-2.5 left-2.5 size-4" />
               <Input
                 placeholder={searchPlaceholder}
                 value={(table.getColumn(searchKey)?.getFilterValue() as string) ?? ""}
                 onChange={(event) => table.getColumn(searchKey)?.setFilterValue(event.target.value)}
-                className="h-8 rounded-md border-border bg-card pl-8 text-xs font-normal text-foreground placeholder:text-foreground focus-visible:ring-1 focus-visible:ring-[#16a34a]"
+                className="border-border bg-card text-foreground placeholder:text-foreground h-8 rounded-md pl-8 text-xs font-normal focus-visible:ring-1 focus-visible:ring-[#16a34a]"
               />
             </div>
           ) : (
             <div className="relative w-full max-w-xs">
-              <Search className="pointer-events-none absolute top-2.5 left-2.5 size-4 text-foreground" />
+              <Search className="text-foreground pointer-events-none absolute top-2.5 left-2.5 size-4" />
               <Input
                 placeholder={searchPlaceholder}
                 value={globalFilter ?? ""}
                 onChange={(e) => setGlobalFilter(e.target.value)}
-                className="h-8 rounded-md border-border bg-card pl-8 text-xs font-normal text-foreground placeholder:text-foreground focus-visible:ring-1 focus-visible:ring-[#16a34a]"
+                className="border-border bg-card text-foreground placeholder:text-foreground h-8 rounded-md pl-8 text-xs font-normal focus-visible:ring-1 focus-visible:ring-[#16a34a]"
               />
             </div>
           )}
@@ -139,18 +139,18 @@ export function DataTable<TData, TValue>({
                   table.getColumn(filter.key)?.setFilterValue(val === "all" ? undefined : val);
                 }}
               >
-                <SelectTrigger className="h-8 w-[140px] rounded-md border-border bg-card text-xs font-medium text-foreground">
+                <SelectTrigger className="border-border bg-card text-foreground h-8 w-[140px] rounded-md text-xs font-medium">
                   <SelectValue placeholder={filter.label} />
                 </SelectTrigger>
-                <SelectContent className="rounded-md border-border bg-card text-xs text-foreground shadow-none">
-                  <SelectItem value="all" className="text-xs font-medium text-foreground">
+                <SelectContent className="border-border bg-card text-foreground rounded-md text-xs shadow-none">
+                  <SelectItem value="all" className="text-foreground text-xs font-medium">
                     All {filter.label.toLowerCase()}
                   </SelectItem>
                   {filter.options.map((opt) => (
                     <SelectItem
                       key={opt.value}
                       value={opt.value}
-                      className="text-xs font-medium text-foreground"
+                      className="text-foreground text-xs font-medium"
                     >
                       {opt.label}
                     </SelectItem>
@@ -163,13 +163,13 @@ export function DataTable<TData, TValue>({
       </div>
 
       {/* Table Container */}
-      <div className="overflow-hidden overflow-x-auto rounded-md border border-border bg-card">
+      <div className="border-border bg-card overflow-hidden overflow-x-auto rounded-md border">
         <Table className="w-full border-collapse">
-          <TableHeader className="sticky top-0 z-10 border-b border-border bg-muted">
+          <TableHeader className="border-border bg-muted sticky top-0 z-10 border-b">
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow
                 key={headerGroup.id}
-                className="border-b border-border hover:bg-transparent"
+                className="border-border border-b hover:bg-transparent"
               >
                 {headerGroup.headers.map((header) => {
                   const canSort = header.column.getCanSort();
@@ -177,7 +177,7 @@ export function DataTable<TData, TValue>({
                   return (
                     <TableHead
                       key={header.id}
-                      className="h-9 px-3 text-left text-xs font-bold tracking-wider text-foreground uppercase select-none"
+                      className="text-foreground h-9 px-3 text-left text-xs font-bold tracking-wider uppercase select-none"
                     >
                       {header.isPlaceholder ? null : canSort ? (
                         <button
@@ -193,7 +193,7 @@ export function DataTable<TData, TValue>({
                           ) : isSorted === "desc" ? (
                             <ArrowDown className="size-[#16a34a]" />
                           ) : (
-                            <ArrowUpDown className="size-3 text-foreground opacity-40 hover:opacity-100" />
+                            <ArrowUpDown className="text-foreground size-3 opacity-40 hover:opacity-100" />
                           )}
                         </button>
                       ) : (
@@ -207,7 +207,7 @@ export function DataTable<TData, TValue>({
           </TableHeader>
           <TableBody>
             {isLoading ? (
-              <TableRow className="border-b border-border hover:bg-transparent">
+              <TableRow className="border-border border-b hover:bg-transparent">
                 <TableCell colSpan={columns.length} className="p-0">
                   <LoadingSpinner />
                 </TableCell>
@@ -218,14 +218,14 @@ export function DataTable<TData, TValue>({
                   key={row.id}
                   onClick={() => onRowClick && onRowClick(row.original)}
                   className={cn(
-                    "h-11 border-b border-border transition-colors",
-                    onRowClick ? "cursor-pointer hover:bg-accent" : "hover:bg-muted",
+                    "border-border h-11 border-b transition-colors",
+                    onRowClick ? "hover:bg-accent cursor-pointer" : "hover:bg-muted",
                   )}
                 >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell
                       key={cell.id}
-                      className="px-3 py-2 align-middle text-xs font-medium text-foreground"
+                      className="text-foreground px-3 py-2 align-middle text-xs font-medium"
                     >
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </TableCell>
@@ -251,7 +251,7 @@ export function DataTable<TData, TValue>({
 
       {/* Pagination Footer */}
       {!isLoading && totalRows > 0 && (
-        <div className="flex flex-col items-center justify-between gap-3 px-1 py-1 text-xs font-medium text-foreground sm:flex-row">
+        <div className="text-foreground flex flex-col items-center justify-between gap-3 px-1 py-1 text-xs font-medium sm:flex-row">
           <div>
             Showing <span className="font-bold">{startRow}</span> to{" "}
             <span className="font-bold">{endRow}</span> of{" "}
@@ -267,17 +267,17 @@ export function DataTable<TData, TValue>({
                   setPagination((prev) => ({ ...prev, pageSize: Number(val), pageIndex: 0 }))
                 }
               >
-                <SelectTrigger className="h-7 w-[68px] rounded-md border-border bg-card text-xs font-semibold text-foreground">
+                <SelectTrigger className="border-border bg-card text-foreground h-7 w-[68px] rounded-md text-xs font-semibold">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="rounded-md border-border bg-card text-xs text-foreground shadow-none">
-                  <SelectItem value="10" className="text-xs font-medium text-foreground">
+                <SelectContent className="border-border bg-card text-foreground rounded-md text-xs shadow-none">
+                  <SelectItem value="10" className="text-foreground text-xs font-medium">
                     10
                   </SelectItem>
-                  <SelectItem value="25" className="text-xs font-medium text-foreground">
+                  <SelectItem value="25" className="text-foreground text-xs font-medium">
                     25
                   </SelectItem>
-                  <SelectItem value="50" className="text-xs font-medium text-foreground">
+                  <SelectItem value="50" className="text-foreground text-xs font-medium">
                     50
                   </SelectItem>
                 </SelectContent>
@@ -290,7 +290,7 @@ export function DataTable<TData, TValue>({
                 size="sm"
                 onClick={() => table.previousPage()}
                 disabled={!table.getCanPreviousPage()}
-                className="h-7 w-7 rounded-md border-border p-0 text-foreground hover:bg-accent disabled:opacity-40"
+                className="border-border text-foreground hover:bg-accent h-7 w-7 rounded-md p-0 disabled:opacity-40"
                 aria-label="Previous page"
               >
                 <ChevronLeft className="size-4" />
@@ -300,7 +300,7 @@ export function DataTable<TData, TValue>({
                 size="sm"
                 onClick={() => table.nextPage()}
                 disabled={!table.getCanNextPage()}
-                className="h-7 w-7 rounded-md border-border p-0 text-foreground hover:bg-accent disabled:opacity-40"
+                className="border-border text-foreground hover:bg-accent h-7 w-7 rounded-md p-0 disabled:opacity-40"
                 aria-label="Next page"
               >
                 <ChevronRight className="size-4" />

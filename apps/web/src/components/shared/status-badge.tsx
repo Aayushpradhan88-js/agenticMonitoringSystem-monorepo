@@ -129,7 +129,10 @@ export function StatusBadge({ status, label, variant = "pill", className }: Stat
   if (variant === "dot") {
     return (
       <span
-        className={cn("inline-flex items-center gap-1.5 text-xs font-medium text-foreground", className)}
+        className={cn(
+          "text-foreground inline-flex items-center gap-1.5 text-xs font-medium",
+          className,
+        )}
       >
         <span className={cn("size-2 shrink-0 rounded-[1px]", conf.dotColor)} />
         <span>{displayLabel}</span>
@@ -140,7 +143,7 @@ export function StatusBadge({ status, label, variant = "pill", className }: Stat
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-semibold tracking-tight text-foreground",
+        "text-foreground inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-semibold tracking-tight",
         conf.bgClass,
         conf.borderClass,
         className,

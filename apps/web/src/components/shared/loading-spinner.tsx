@@ -10,9 +10,13 @@ interface LoadingSpinnerProps {
 // The one loading indicator used across the app (pages, tables, charts).
 export function LoadingSpinner({ label = "Loading…", className }: LoadingSpinnerProps) {
   return (
-    <div role="status" aria-live="polite" className={cn("flex items-center justify-center gap-2 py-10", className)}>
+    <div
+      role="status"
+      aria-live="polite"
+      className={cn("flex items-center justify-center gap-2 py-10", className)}
+    >
       <Loader2 className="size-5 animate-spin text-[#16a34a]" />
-      <span className="text-xs font-medium text-foreground">{label}</span>
+      <span className="text-foreground text-xs font-medium">{label}</span>
     </div>
   );
 }

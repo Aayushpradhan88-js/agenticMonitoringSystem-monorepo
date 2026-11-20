@@ -30,15 +30,15 @@ func main() {
 
 ## Configuration
 
-| Config field  | Environment fallback               | Default                 |
-|---------------|------------------------------------|-------------------------|
-| `APIKey`      | `DP_API_KEY`                       | none: SDK is disabled   |
-| `Endpoint`    | `DP_ENDPOINT`                      | `http://localhost:8080` |
-| `Service`     | `DP_SERVICE`, `OTEL_SERVICE_NAME`  | `unknown_service:go`    |
-| `Environment` | `DP_ENVIRONMENT`                   | `production`            |
-| `Release`     | `DP_RELEASE`                       | none                    |
-| `SampleRate`  | none                               | `1` (keep every trace)  |
-| `Debug`       | none                               | `false`                 |
+| Config field  | Environment fallback              | Default                 |
+| ------------- | --------------------------------- | ----------------------- |
+| `APIKey`      | `DP_API_KEY`                      | none: SDK is disabled   |
+| `Endpoint`    | `DP_ENDPOINT`                     | `http://localhost:8080` |
+| `Service`     | `DP_SERVICE`, `OTEL_SERVICE_NAME` | `unknown_service:go`    |
+| `Environment` | `DP_ENVIRONMENT`                  | `production`            |
+| `Release`     | `DP_RELEASE`                      | none                    |
+| `SampleRate`  | none                              | `1` (keep every trace)  |
+| `Debug`       | none                              | `false`                 |
 
 Without an API key, `Init` logs a warning and returns a no-op shutdown, so the
 app keeps running. `Debug` prints every finished span to stderr. `Init` sets the

@@ -5,15 +5,15 @@
 References: OpenTelemetry, Click House, Grafana
 
 # Core-Features
+
 - APIs Testing (Production, Local)
-    - Performance Monitoring
-    - Response Time monitoring
-    - Status Code Checking
-    - Monitoring slow apis & agents will gives suggestion for optimizing it
+  - Performance Monitoring
+  - Response Time monitoring
+  - Status Code Checking
+  - Monitoring slow apis & agents will gives suggestion for optimizing it
 - Error Tracking
-    - Capture all errors from frontend and backend
-    - Show errors with stack traces
-    - Identify error patterns and suggest solutions
+  - Capture all errors from frontend and backend
+  - Show errors with stack traces
+  - Identify error patterns and suggest solutions
 - Dashboard
-    - 
-    
+  -

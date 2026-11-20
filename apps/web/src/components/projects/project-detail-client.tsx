@@ -99,14 +99,16 @@ export function ProjectDetailClient({
       accessorKey: "route",
       header: "Route path",
       cell: ({ row }) => (
-        <span className="font-mono text-xs font-semibold text-foreground">{row.original.route}</span>
+        <span className="text-foreground font-mono text-xs font-semibold">
+          {row.original.route}
+        </span>
       ),
     },
     {
       accessorKey: "requestCount",
       header: "Requests",
       cell: ({ row }) => (
-        <span className="text-xs font-medium text-foreground">
+        <span className="text-foreground text-xs font-medium">
           {row.original.requestCount.toLocaleString()}
         </span>
       ),
@@ -122,7 +124,7 @@ export function ProjectDetailClient({
       accessorKey: "errorRate",
       header: "Error %",
       cell: ({ row }) => (
-        <span className="text-xs font-bold text-foreground">{row.original.errorRate}%</span>
+        <span className="text-foreground text-xs font-bold">{row.original.errorRate}%</span>
       ),
     },
   ];
@@ -131,20 +133,24 @@ export function ProjectDetailClient({
     {
       accessorKey: "name",
       header: "Rule name",
-      cell: ({ row }) => <span className="text-xs font-bold text-foreground">{row.original.name}</span>,
+      cell: ({ row }) => (
+        <span className="text-foreground text-xs font-bold">{row.original.name}</span>
+      ),
     },
     {
       accessorKey: "metric",
       header: "Metric",
       cell: ({ row }) => (
-        <span className="text-xs font-semibold text-foreground uppercase">{row.original.metric}</span>
+        <span className="text-foreground text-xs font-semibold uppercase">
+          {row.original.metric}
+        </span>
       ),
     },
     {
       id: "threshold",
       header: "Threshold",
       cell: ({ row }) => (
-        <span className="font-mono text-xs font-semibold text-foreground">
+        <span className="text-foreground font-mono text-xs font-semibold">
           {row.original.operator} {row.original.threshold} {row.original.unit}
         </span>
       ),
@@ -163,33 +169,35 @@ export function ProjectDetailClient({
       accessorKey: "query",
       header: "Sanitized query",
       cell: ({ row }) => (
-        <span className="font-mono text-xs font-bold text-foreground">{row.original.query}</span>
+        <span className="text-foreground font-mono text-xs font-bold">{row.original.query}</span>
       ),
     },
     {
       accessorKey: "avgDuration",
       header: "Avg duration",
       cell: ({ row }) => (
-        <span className="text-xs font-bold text-foreground">{row.original.avgDuration} ms</span>
+        <span className="text-foreground text-xs font-bold">{row.original.avgDuration} ms</span>
       ),
     },
     {
       accessorKey: "maxDuration",
       header: "Max duration",
       cell: ({ row }) => (
-        <span className="text-xs font-bold text-foreground">{row.original.maxDuration} ms</span>
+        <span className="text-foreground text-xs font-bold">{row.original.maxDuration} ms</span>
       ),
     },
     {
       accessorKey: "count",
       header: "Calls",
-      cell: ({ row }) => <span className="text-xs font-bold text-foreground">{row.original.count}</span>,
+      cell: ({ row }) => (
+        <span className="text-foreground text-xs font-bold">{row.original.count}</span>
+      ),
     },
     {
       accessorKey: "route",
       header: "Origin route",
       cell: ({ row }) => (
-        <span className="font-mono text-xs font-medium text-foreground">{row.original.route}</span>
+        <span className="text-foreground font-mono text-xs font-medium">{row.original.route}</span>
       ),
     },
   ];
@@ -201,7 +209,7 @@ export function ProjectDetailClient({
           <Button
             variant="outline"
             size="sm"
-            className="h-8 gap-1 rounded-md border-border px-2.5 text-xs font-semibold text-foreground hover:bg-accent"
+            className="border-border text-foreground hover:bg-accent h-8 gap-1 rounded-md px-2.5 text-xs font-semibold"
           >
             <ArrowLeft className="size-3.5" />
             <span>All projects</span>
@@ -216,40 +224,40 @@ export function ProjectDetailClient({
       />
 
       <Tabs defaultValue="overview" className="w-full space-y-5">
-        <TabsList className="h-9 rounded-md border border-border bg-muted p-1">
+        <TabsList className="border-border bg-muted h-9 rounded-md border p-1">
           <TabsTrigger
             value="overview"
-            className="rounded-md px-3 py-1 text-xs font-bold text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground"
+            className="text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground rounded-md px-3 py-1 text-xs font-bold"
           >
             Overview
           </TabsTrigger>
           <TabsTrigger
             value="monitors"
-            className="rounded-md px-3 py-1 text-xs font-bold text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground"
+            className="text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground rounded-md px-3 py-1 text-xs font-bold"
           >
             Monitors ({monitors.length})
           </TabsTrigger>
           <TabsTrigger
             value="errors"
-            className="rounded-md px-3 py-1 text-xs font-bold text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground"
+            className="text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground rounded-md px-3 py-1 text-xs font-bold"
           >
             Errors ({errors.length})
           </TabsTrigger>
           <TabsTrigger
             value="performance"
-            className="rounded-md px-3 py-1 text-xs font-bold text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground"
+            className="text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground rounded-md px-3 py-1 text-xs font-bold"
           >
             Performance
           </TabsTrigger>
           <TabsTrigger
             value="alerts"
-            className="rounded-md px-3 py-1 text-xs font-bold text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground"
+            className="text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground rounded-md px-3 py-1 text-xs font-bold"
           >
             Alerts
           </TabsTrigger>
           <TabsTrigger
             value="settings"
-            className="rounded-md px-3 py-1 text-xs font-bold text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground"
+            className="text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground rounded-md px-3 py-1 text-xs font-bold"
           >
             Settings & SDK
           </TabsTrigger>
@@ -263,7 +271,7 @@ export function ProjectDetailClient({
               value={monitors.length}
               statusColor="green"
               description="Synthetic uptime probes"
-              icon={<Activity className="size-4 text-foreground" />}
+              icon={<Activity className="text-foreground size-4" />}
             />
             <StatCard
               label="Open outages"
@@ -272,7 +280,7 @@ export function ProjectDetailClient({
                 incidents.filter((i) => i.status === "open").length > 0 ? "red" : "green"
               }
               description="Current disruptions"
-              icon={<AlertTriangle className="size-4 text-foreground" />}
+              icon={<AlertTriangle className="text-foreground size-4" />}
             />
             <StatCard
               label="Unresolved errors"
@@ -281,13 +289,13 @@ export function ProjectDetailClient({
                 errors.filter((e) => e.status === "unresolved").length > 0 ? "amber" : "green"
               }
               description="Runtime exceptions"
-              icon={<Bug className="size-4 text-foreground" />}
+              icon={<Bug className="text-foreground size-4" />}
             />
             <StatCard
               label="Environment"
               value={project.environment.toUpperCase()}
               description="Deploy target tier"
-              icon={<ShieldCheck className="size-4 text-foreground" />}
+              icon={<ShieldCheck className="text-foreground size-4" />}
             />
           </div>
 
@@ -312,12 +320,12 @@ export function ProjectDetailClient({
           />
 
           <div className="space-y-3">
-            <h3 className="text-sm font-bold text-foreground">Project monitors</h3>
+            <h3 className="text-foreground text-sm font-bold">Project monitors</h3>
             <MonitorsTable monitors={monitors} showProjectFilter={false} />
           </div>
 
           <div className="space-y-3">
-            <h3 className="text-sm font-bold text-foreground">Recent project incidents</h3>
+            <h3 className="text-foreground text-sm font-bold">Recent project incidents</h3>
             <IncidentsTable incidents={incidents} />
           </div>
         </TabsContent>
@@ -349,7 +357,7 @@ export function ProjectDetailClient({
             ]}
           />
           <div className="space-y-3">
-            <h3 className="text-sm font-bold text-foreground">Slow API routes</h3>
+            <h3 className="text-foreground text-sm font-bold">Slow API routes</h3>
             <DataTable
               columns={routeColumns}
               data={slowRoutes}
@@ -358,7 +366,7 @@ export function ProjectDetailClient({
             />
           </div>
           <div className="space-y-3">
-            <h3 className="text-sm font-bold text-foreground">Slow database queries</h3>
+            <h3 className="text-foreground text-sm font-bold">Slow database queries</h3>
             <DataTable
               columns={queryColumns}
               data={slowQueries}
@@ -380,11 +388,13 @@ export function ProjectDetailClient({
 
         {/* Settings Tab (API Key, SDK snippet) */}
         <TabsContent value="settings" className="space-y-6">
-          <div className="space-y-4 rounded-md border border-border bg-card p-6">
-            <div className="flex items-center justify-between border-b border-border pb-3">
+          <div className="border-border bg-card space-y-4 rounded-md border p-6">
+            <div className="border-border flex items-center justify-between border-b pb-3">
               <div>
-                <h3 className="text-sm font-bold text-foreground">Project Ingestion API Key (DSN)</h3>
-                <p className="mt-0.5 text-xs font-normal text-foreground">
+                <h3 className="text-foreground text-sm font-bold">
+                  Project Ingestion API Key (DSN)
+                </h3>
+                <p className="text-foreground mt-0.5 text-xs font-normal">
                   Send errors, custom metrics and slow-query telemetry to DP Monitor.
                 </p>
               </div>
@@ -392,7 +402,7 @@ export function ProjectDetailClient({
                 variant="outline"
                 size="sm"
                 onClick={handleRegenerateKey}
-                className="h-8 gap-1.5 rounded-md border-border text-xs font-semibold text-foreground hover:bg-accent"
+                className="border-border text-foreground hover:bg-accent h-8 gap-1.5 rounded-md text-xs font-semibold"
               >
                 <RotateCw className="size-3.5" />
                 <span>Regenerate key</span>
@@ -400,7 +410,7 @@ export function ProjectDetailClient({
             </div>
 
             <div className="flex items-center gap-3">
-              <div className="flex-1 rounded-md border border-border bg-muted px-3 py-2 font-mono text-xs font-bold text-foreground">
+              <div className="border-border bg-muted text-foreground flex-1 rounded-md border px-3 py-2 font-mono text-xs font-bold">
                 {apiKey}
               </div>
               <CopyButton value={apiKey} label="API key" />
@@ -408,37 +418,41 @@ export function ProjectDetailClient({
           </div>
 
           {/* SDK Install Snippet */}
-          <div className="space-y-4 rounded-md border border-border bg-card p-6">
-            <div className="flex items-center justify-between border-b border-border pb-3">
+          <div className="border-border bg-card space-y-4 rounded-md border p-6">
+            <div className="border-border flex items-center justify-between border-b pb-3">
               <div className="flex items-center gap-2">
                 <Terminal className="size-4 text-[#16a34a]" />
-                <h3 className="text-sm font-bold text-foreground">SDK Installation & Setup</h3>
+                <h3 className="text-foreground text-sm font-bold">SDK Installation & Setup</h3>
               </div>
             </div>
 
             <div className="space-y-3">
-              <p className="text-xs font-normal text-foreground">
+              <p className="text-foreground text-xs font-normal">
                 Any OpenTelemetry SDK can send traces and errors here. For a Node.js app (Express,
                 Next.js, NestJS…) no code changes are needed:
               </p>
-              <span className="block text-xs font-bold text-foreground">1. Install the auto-instrumentation</span>
-              <div className="flex items-center justify-between rounded-md border border-border bg-muted p-3 font-mono text-xs text-foreground">
+              <span className="text-foreground block text-xs font-bold">
+                1. Install the auto-instrumentation
+              </span>
+              <div className="border-border bg-muted text-foreground flex items-center justify-between rounded-md border p-3 font-mono text-xs">
                 <code>{installCmd}</code>
                 <CopyButton value={installCmd} label="Install command" />
               </div>
 
-              <span className="block pt-2 text-xs font-bold text-foreground">
+              <span className="text-foreground block pt-2 text-xs font-bold">
                 2. Set these environment variables on the app
               </span>
-              <div className="relative rounded-md border border-l-4 border-border border-l-[#16a34a] bg-card p-3 font-mono text-xs leading-relaxed text-foreground">
+              <div className="border-border bg-card text-foreground relative rounded-md border border-l-4 border-l-[#16a34a] p-3 font-mono text-xs leading-relaxed">
                 <pre className="whitespace-pre-wrap">{envSnippet}</pre>
                 <div className="absolute top-2 right-2">
                   <CopyButton value={envSnippet} label="Environment variables" />
                 </div>
               </div>
 
-              <span className="block pt-2 text-xs font-bold text-foreground">3. Start the app with the instrumentation loaded</span>
-              <div className="flex items-center justify-between rounded-md border border-border bg-muted p-3 font-mono text-xs text-foreground">
+              <span className="text-foreground block pt-2 text-xs font-bold">
+                3. Start the app with the instrumentation loaded
+              </span>
+              <div className="border-border bg-muted text-foreground flex items-center justify-between rounded-md border p-3 font-mono text-xs">
                 <code>{startCmd}</code>
                 <CopyButton value={startCmd} label="Start command" />
               </div>

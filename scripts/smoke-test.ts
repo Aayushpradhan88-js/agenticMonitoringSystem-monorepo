@@ -19,10 +19,19 @@ function ok(name: string, cond: unknown, detail?: unknown) {
   }
 }
 
-async function call(method: string, path: string, body?: unknown, headers: Record<string, string> = {}) {
+async function call(
+  method: string,
+  path: string,
+  body?: unknown,
+  headers: Record<string, string> = {},
+) {
   const res = await fetch(API + path, {
     method,
-    headers: { "Content-Type": "application/json", ...(cookie ? { Cookie: cookie } : {}), ...headers },
+    headers: {
+      "Content-Type": "application/json",
+      ...(cookie ? { Cookie: cookie } : {}),
+      ...headers,
+    },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const set = res.headers.get("set-cookie");
@@ -38,10 +47,17 @@ async function call(method: string, path: string, body?: unknown, headers: Recor
 }
 
 const list = (j: any): any[] => (Array.isArray(j) ? j : (j?.items ?? j?.data ?? []));
-const hex = (n: number) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => b.toString(16).padStart(2, "0")).join("");
+const hex = (n: number) =>
+  Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) =>
+    b.toString(16).padStart(2, "0"),
+  ).join("");
 const nanos = (ms: number) => (BigInt(ms) * 1_000_000n).toString();
 
-async function poll<T>(fn: () => Promise<T | undefined>, timeoutMs: number, everyMs = 3000): Promise<T | undefined> {
+async function poll<T>(
+  fn: () => Promise<T | undefined>,
+  timeoutMs: number,
+  everyMs = 3000,
+): Promise<T | undefined> {
   const end = Date.now() + timeoutMs;
   while (Date.now() < end) {
     const v = await fn();
@@ -66,7 +82,10 @@ console.log("auth");
 // member and cannot create API keys. On a used database pass an admin login instead.
 const adminEmail = process.env.SMOKE_EMAIL;
 if (adminEmail) {
-  const login = await call("POST", "/api/v1/auth/login", { email: adminEmail, password: process.env.SMOKE_PASSWORD });
+  const login = await call("POST", "/api/v1/auth/login", {
+    email: adminEmail,
+    password: process.env.SMOKE_PASSWORD,
+  });
   ok("login", login.status === 200, login);
 } else {
   const reg = await call("POST", "/api/v1/auth/register", {
@@ -79,9 +98,15 @@ if (adminEmail) {
 }
 ok("session cookie set", cookie !== "");
 const meRes = await call("GET", "/api/v1/me");
-ok("GET /me", meRes.status === 200 && meRes.json?.user?.email === (adminEmail ?? email), meRes.json);
+ok(
+  "GET /me",
+  meRes.status === 200 && meRes.json?.user?.email === (adminEmail ?? email),
+  meRes.json,
+);
 if (!["owner", "admin"].includes(meRes.json?.role)) {
-  console.log(`\nSigned in as ${meRes.json?.role}; API keys need admin. Set SMOKE_EMAIL and SMOKE_PASSWORD to an admin account.`);
+  console.log(
+    `\nSigned in as ${meRes.json?.role}; API keys need admin. Set SMOKE_EMAIL and SMOKE_PASSWORD to an admin account.`,
+  );
   process.exit(1);
 }
 const saved = cookie;
@@ -90,13 +115,20 @@ ok("unauthenticated /me is 401", (await call("GET", "/api/v1/me")).status === 40
 cookie = saved;
 
 console.log("projects + api keys");
-const proj = await call("POST", "/api/v1/projects", { name: `Smoke ${run}`, platform: "node", environment: "production" });
+const proj = await call("POST", "/api/v1/projects", {
+  name: `Smoke ${run}`,
+  platform: "node",
+  environment: "production",
+});
 ok("create project", proj.status === 201, proj);
 const projectId = proj.json?.id;
 const key = await call("POST", "/api/v1/api-keys", { projectId, name: "smoke" });
 ok("create api key", key.status === 201 && String(key.json?.key ?? "").length > 10, key);
 const apiKey: string = key.json?.key;
-ok("list projects", list((await call("GET", "/api/v1/projects")).json).some((p) => p.id === projectId));
+ok(
+  "list projects",
+  list((await call("GET", "/api/v1/projects")).json).some((p) => p.id === projectId),
+);
 
 console.log("OTLP ingest");
 const traceId = hex(16);
@@ -136,10 +168,16 @@ const traces = {
                   timeUnixNano: nanos(now - 10),
                   attributes: [
                     { key: "exception.type", value: { stringValue: "TypeError" } },
-                    { key: "exception.message", value: { stringValue: `smoke ${run}: cannot read properties of undefined` } },
+                    {
+                      key: "exception.message",
+                      value: { stringValue: `smoke ${run}: cannot read properties of undefined` },
+                    },
                     {
                       key: "exception.stacktrace",
-                      value: { stringValue: "TypeError: cannot read properties of undefined\n    at getUser (/app/src/users.ts:12:7)\n    at handler (/app/src/server.ts:40:3)" },
+                      value: {
+                        stringValue:
+                          "TypeError: cannot read properties of undefined\n    at getUser (/app/src/users.ts:12:7)\n    at handler (/app/src/server.ts:40:3)",
+                      },
                     },
                   ],
                 },
@@ -154,7 +192,10 @@ const traces = {
               endTimeUnixNano: nanos(now - 100),
               attributes: [
                 { key: "db.system.name", value: { stringValue: "postgresql" } },
-                { key: "db.query.text", value: { stringValue: "SELECT * FROM users WHERE id = $1" } },
+                {
+                  key: "db.query.text",
+                  value: { stringValue: "SELECT * FROM users WHERE id = $1" },
+                },
               ],
             },
           ],
@@ -175,7 +216,12 @@ const logs = {
         {
           scope: { name: "smoke" },
           logRecords: [
-            { timeUnixNano: nanos(now), severityNumber: 9, severityText: "INFO", body: { stringValue: "hello from smoke" } },
+            {
+              timeUnixNano: nanos(now),
+              severityNumber: 9,
+              severityText: "INFO",
+              body: { stringValue: "hello from smoke" },
+            },
             {
               timeUnixNano: nanos(now),
               severityNumber: 17,
@@ -197,9 +243,15 @@ ok("POST /otlp/v1/logs (Bearer)", lg.status === 200, lg);
 
 console.log("errors + performance");
 const errs = list((await call("GET", `/api/v1/errors?projectId=${projectId}`)).json);
-const typeErr = errs.find((e) => String(e.message ?? e.title ?? "").includes(`smoke ${run}: cannot`));
+const typeErr = errs.find((e) =>
+  String(e.message ?? e.title ?? "").includes(`smoke ${run}: cannot`),
+);
 ok("TypeError grouped from span event", typeErr, errs);
-ok("PaymentError grouped from log record", errs.some((e) => String(e.message ?? e.title ?? "").includes(`smoke ${run}: card`)), errs);
+ok(
+  "PaymentError grouped from log record",
+  errs.some((e) => String(e.message ?? e.title ?? "").includes(`smoke ${run}: card`)),
+  errs,
+);
 if (typeErr) {
   const detail = await call("GET", `/api/v1/errors/${typeErr.id}`);
   ok("GET error detail", detail.status === 200, detail);
@@ -208,10 +260,21 @@ if (typeErr) {
   ok("resolve error", (await call("POST", `/api/v1/errors/${typeErr.id}/resolve`)).status < 300);
 }
 const routes = await call("GET", `/api/v1/performance/routes?projectId=${projectId}`);
-ok("slow routes include /users/:id", routes.status === 200 && JSON.stringify(routes.json).includes("/users/:id"), routes);
+ok(
+  "slow routes include /users/:id",
+  routes.status === 200 && JSON.stringify(routes.json).includes("/users/:id"),
+  routes,
+);
 const queries = await call("GET", `/api/v1/performance/queries?projectId=${projectId}`);
-ok("slow queries include SELECT", queries.status === 200 && JSON.stringify(queries.json).includes("SELECT"), queries);
-ok("performance timeseries", (await call("GET", `/api/v1/performance/timeseries?projectId=${projectId}`)).status === 200);
+ok(
+  "slow queries include SELECT",
+  queries.status === 200 && JSON.stringify(queries.json).includes("SELECT"),
+  queries,
+);
+ok(
+  "performance timeseries",
+  (await call("GET", `/api/v1/performance/timeseries?projectId=${projectId}`)).status === 200,
+);
 ok("overview", (await call("GET", "/api/v1/overview")).status === 200);
 
 console.log("monitors");
@@ -229,7 +292,12 @@ const monitorId = mon.json?.id;
 ok("get monitor", (await call("GET", `/api/v1/monitors/${monitorId}`)).status === 200);
 ok("pause monitor", (await call("POST", `/api/v1/monitors/${monitorId}/pause`)).status === 200);
 ok("resume monitor", (await call("POST", `/api/v1/monitors/${monitorId}/resume`)).status === 200);
-const hbMon = await call("POST", "/api/v1/monitors", { projectId, name: `smoke-hb-${run}`, type: "heartbeat", intervalSeconds: 60 });
+const hbMon = await call("POST", "/api/v1/monitors", {
+  projectId,
+  name: `smoke-hb-${run}`,
+  type: "heartbeat",
+  intervalSeconds: 60,
+});
 ok("create heartbeat monitor", hbMon.status === 201, hbMon);
 const hbUrl: string | undefined = hbMon.json?.heartbeatUrl ?? hbMon.json?.config?.heartbeatUrl;
 const hbToken = hbUrl?.split("/hb/")[1] ?? hbMon.json?.heartbeatToken;
@@ -237,7 +305,11 @@ if (hbToken) ok("heartbeat ping", (await call("POST", `/hb/${hbToken}`)).status 
 else ok("heartbeat url returned", false, hbMon.json);
 
 console.log("alerting");
-const ch = await call("POST", "/api/v1/channels", { name: "smoke email", type: "email", destination: email });
+const ch = await call("POST", "/api/v1/channels", {
+  name: "smoke email",
+  type: "email",
+  destination: email,
+});
 ok("create email channel", ch.status === 201, ch);
 const rule = await call("POST", "/api/v1/alert-rules", {
   projectId,
@@ -274,7 +346,9 @@ if (waitAlerts) {
   console.log("worker (waits up to 3 minutes)");
   const inc = await poll(async () => {
     const all = list((await call("GET", "/api/v1/incidents")).json);
-    return all.find((i) => i.monitorId === monitorId || String(i.title ?? "").includes(`smoke-down-${run}`));
+    return all.find(
+      (i) => i.monitorId === monitorId || String(i.title ?? "").includes(`smoke-down-${run}`),
+    );
   }, 90_000);
   ok("monitor incident opened by worker", inc);
   const spikeInc = await poll(async () => {
@@ -283,8 +357,14 @@ if (waitAlerts) {
   }, 90_000);
   ok("error-spike incident opened by evaluator", spikeInc);
   if (inc) {
-    ok("acknowledge incident", (await call("POST", `/api/v1/incidents/${inc.id}/acknowledge`)).status < 300);
-    ok("comment incident", (await call("POST", `/api/v1/incidents/${inc.id}/comments`, { body: "smoke" })).status < 300);
+    ok(
+      "acknowledge incident",
+      (await call("POST", `/api/v1/incidents/${inc.id}/acknowledge`)).status < 300,
+    );
+    ok(
+      "comment incident",
+      (await call("POST", `/api/v1/incidents/${inc.id}/comments`, { body: "smoke" })).status < 300,
+    );
     // Delivery is checked through alert logs so this works with mailpit or a real SMTP server.
     const sent = await poll(async () => {
       const logs = list((await call("GET", "/api/v1/alert-logs")).json);

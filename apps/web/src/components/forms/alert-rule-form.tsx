@@ -129,7 +129,7 @@ export function AlertRuleForm({ projects, channels }: AlertRuleFormProps) {
             type="button"
             variant="outline"
             size="sm"
-            className="h-8 gap-1 rounded-md border-border px-2.5 text-xs font-semibold text-foreground hover:bg-accent"
+            className="border-border text-foreground hover:bg-accent h-8 gap-1 rounded-md px-2.5 text-xs font-semibold"
           >
             <ArrowLeft className="size-3.5" />
             <span>Back to alert rules</span>
@@ -137,24 +137,24 @@ export function AlertRuleForm({ projects, channels }: AlertRuleFormProps) {
         </Link>
       </div>
 
-      <div className="space-y-5 rounded-md border border-border bg-card p-6">
-        <h2 className="border-b border-border pb-3 text-base font-bold text-foreground">
+      <div className="border-border bg-card space-y-5 rounded-md border p-6">
+        <h2 className="border-border text-foreground border-b pb-3 text-base font-bold">
           Rule specification
         </h2>
 
         {/* Rule Name and Project */}
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-foreground">Rule name</label>
+            <label className="text-foreground text-xs font-bold">Rule name</label>
             <Input
               {...register("name")}
               placeholder="e.g. Critical API Latency Spike"
-              className={`h-8 rounded-md border-border text-xs font-medium text-foreground placeholder:text-foreground ${
+              className={`border-border text-foreground placeholder:text-foreground h-8 rounded-md text-xs font-medium ${
                 errors.name ? "border-l-4 border-l-[#dc2626]" : ""
               }`}
             />
             {errors.name && (
-              <div className="flex items-center gap-1 text-[11px] font-semibold text-foreground">
+              <div className="text-foreground flex items-center gap-1 text-[11px] font-semibold">
                 <AlertCircle className="size-3 text-[#dc2626]" />
                 <span>{errors.name.message}</span>
               </div>
@@ -162,22 +162,26 @@ export function AlertRuleForm({ projects, channels }: AlertRuleFormProps) {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-foreground">Target project</label>
+            <label className="text-foreground text-xs font-bold">Target project</label>
             <Select
               value={selectedProjectId}
               onValueChange={(val) => {
                 if (val) setValue("projectId", val);
               }}
             >
-              <SelectTrigger className="h-8 rounded-md border-border bg-card text-xs font-medium text-foreground">
+              <SelectTrigger className="border-border bg-card text-foreground h-8 rounded-md text-xs font-medium">
                 <SelectValue placeholder="All projects" />
               </SelectTrigger>
-              <SelectContent className="rounded-md border-border bg-card text-xs text-foreground shadow-none">
-                <SelectItem value="all" className="text-xs font-medium text-foreground">
+              <SelectContent className="border-border bg-card text-foreground rounded-md text-xs shadow-none">
+                <SelectItem value="all" className="text-foreground text-xs font-medium">
                   All projects (global)
                 </SelectItem>
                 {projects.map((p) => (
-                  <SelectItem key={p.id} value={p.id} className="text-xs font-medium text-foreground">
+                  <SelectItem
+                    key={p.id}
+                    value={p.id}
+                    className="text-foreground text-xs font-medium"
+                  >
                     {p.name}
                   </SelectItem>
                 ))}
@@ -188,30 +192,30 @@ export function AlertRuleForm({ projects, channels }: AlertRuleFormProps) {
 
         {/* Metric selection */}
         <div className="space-y-1.5">
-          <label className="text-xs font-bold text-foreground">Metric to monitor</label>
+          <label className="text-foreground text-xs font-bold">Metric to monitor</label>
           <Select
             value={selectedMetric}
             onValueChange={(val) => {
               if (val) handleMetricChange(val as AlertMetric);
             }}
           >
-            <SelectTrigger className="h-8 rounded-md border-border bg-card text-xs font-bold text-foreground">
+            <SelectTrigger className="border-border bg-card text-foreground h-8 rounded-md text-xs font-bold">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="rounded-md border-border bg-card text-xs text-foreground shadow-none">
-              <SelectItem value="downtime" className="text-xs font-medium text-foreground">
+            <SelectContent className="border-border bg-card text-foreground rounded-md text-xs shadow-none">
+              <SelectItem value="downtime" className="text-foreground text-xs font-medium">
                 Downtime (failed check)
               </SelectItem>
-              <SelectItem value="p95_response_time" className="text-xs font-medium text-foreground">
+              <SelectItem value="p95_response_time" className="text-foreground text-xs font-medium">
                 API p95 response time (latency)
               </SelectItem>
-              <SelectItem value="slow_query" className="text-xs font-medium text-foreground">
+              <SelectItem value="slow_query" className="text-foreground text-xs font-medium">
                 Slow database query
               </SelectItem>
-              <SelectItem value="error_spike" className="text-xs font-medium text-foreground">
+              <SelectItem value="error_spike" className="text-foreground text-xs font-medium">
                 Error spike (HTTP 5xx / exceptions)
               </SelectItem>
-              <SelectItem value="ssl_expiry" className="text-xs font-medium text-foreground">
+              <SelectItem value="ssl_expiry" className="text-foreground text-xs font-medium">
                 SSL certificate expiry
               </SelectItem>
             </SelectContent>
@@ -221,27 +225,27 @@ export function AlertRuleForm({ projects, channels }: AlertRuleFormProps) {
         {/* Operator, Threshold, Unit */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-foreground">Operator</label>
+            <label className="text-foreground text-xs font-bold">Operator</label>
             <Select
               value={selectedOperator}
               onValueChange={(val) => {
                 if (val) setValue("operator", val as AlertOperator);
               }}
             >
-              <SelectTrigger className="h-8 rounded-md border-border bg-card text-xs font-bold text-foreground">
+              <SelectTrigger className="border-border bg-card text-foreground h-8 rounded-md text-xs font-bold">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="rounded-md border-border bg-card text-xs text-foreground shadow-none">
-                <SelectItem value=">" className="text-xs font-bold text-foreground">
+              <SelectContent className="border-border bg-card text-foreground rounded-md text-xs shadow-none">
+                <SelectItem value=">" className="text-foreground text-xs font-bold">
                   Greater than (&gt;)
                 </SelectItem>
-                <SelectItem value=">=" className="text-xs font-bold text-foreground">
+                <SelectItem value=">=" className="text-foreground text-xs font-bold">
                   Greater or equal (&gt;=)
                 </SelectItem>
-                <SelectItem value="<" className="text-xs font-bold text-foreground">
+                <SelectItem value="<" className="text-foreground text-xs font-bold">
                   Less than (&lt;)
                 </SelectItem>
-                <SelectItem value="==" className="text-xs font-bold text-foreground">
+                <SelectItem value="==" className="text-foreground text-xs font-bold">
                   Equals (==)
                 </SelectItem>
               </SelectContent>
@@ -249,19 +253,19 @@ export function AlertRuleForm({ projects, channels }: AlertRuleFormProps) {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-foreground">Threshold value</label>
+            <label className="text-foreground text-xs font-bold">Threshold value</label>
             <Input
               type="number"
               {...register("threshold", { valueAsNumber: true })}
-              className="h-8 rounded-md border-border text-xs font-medium text-foreground placeholder:text-foreground"
+              className="border-border text-foreground placeholder:text-foreground h-8 rounded-md text-xs font-medium"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-foreground">Unit</label>
+            <label className="text-foreground text-xs font-bold">Unit</label>
             <Input
               {...register("unit")}
-              className="h-8 rounded-md border-border text-xs font-medium text-foreground placeholder:text-foreground"
+              className="border-border text-foreground placeholder:text-foreground h-8 rounded-md text-xs font-medium"
             />
           </div>
         </div>
@@ -269,31 +273,35 @@ export function AlertRuleForm({ projects, channels }: AlertRuleFormProps) {
         {/* Duration and Cooldown */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-foreground">
+            <label className="text-foreground text-xs font-bold">
               For duration (consecutive minutes)
             </label>
             <Input
               type="number"
               {...register("durationMinutes", { valueAsNumber: true })}
               placeholder="1"
-              className="h-8 rounded-md border-border text-xs font-medium text-foreground placeholder:text-foreground"
+              className="border-border text-foreground placeholder:text-foreground h-8 rounded-md text-xs font-medium"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-foreground">Notification cooldown (minutes)</label>
+            <label className="text-foreground text-xs font-bold">
+              Notification cooldown (minutes)
+            </label>
             <Input
               type="number"
               {...register("cooldownMinutes", { valueAsNumber: true })}
               placeholder="15"
-              className="h-8 rounded-md border-border text-xs font-medium text-foreground placeholder:text-foreground"
+              className="border-border text-foreground placeholder:text-foreground h-8 rounded-md text-xs font-medium"
             />
           </div>
         </div>
 
         {/* Channels multi-select */}
-        <div className="space-y-2 border-t border-border pt-2">
-          <label className="text-xs font-bold text-foreground">Dispatch notification channels</label>
+        <div className="border-border space-y-2 border-t pt-2">
+          <label className="text-foreground text-xs font-bold">
+            Dispatch notification channels
+          </label>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {channels.map((chan) => {
               const isSelected = selectedChannels.includes(chan.id);
@@ -309,8 +317,8 @@ export function AlertRuleForm({ projects, channels }: AlertRuleFormProps) {
                   }`}
                 >
                   <div className="space-y-0.5">
-                    <span className="block text-xs font-bold text-foreground">{chan.name}</span>
-                    <span className="font-mono text-[11px] font-normal text-foreground">
+                    <span className="text-foreground block text-xs font-bold">{chan.name}</span>
+                    <span className="text-foreground font-mono text-[11px] font-normal">
                       {chan.destination}
                     </span>
                   </div>
@@ -328,7 +336,7 @@ export function AlertRuleForm({ projects, channels }: AlertRuleFormProps) {
             })}
           </div>
           {errors.channels && (
-            <div className="flex items-center gap-1 text-[11px] font-semibold text-foreground">
+            <div className="text-foreground flex items-center gap-1 text-[11px] font-semibold">
               <AlertCircle className="size-3 text-[#dc2626]" />
               <span>{errors.channels.message}</span>
             </div>
@@ -336,10 +344,10 @@ export function AlertRuleForm({ projects, channels }: AlertRuleFormProps) {
         </div>
 
         {/* Enabled switch */}
-        <div className="flex items-center justify-between border-t border-border pt-2">
+        <div className="border-border flex items-center justify-between border-t pt-2">
           <div>
-            <span className="block text-xs font-bold text-foreground">Rule enabled status</span>
-            <span className="text-[11px] font-normal text-foreground">
+            <span className="text-foreground block text-xs font-bold">Rule enabled status</span>
+            <span className="text-foreground text-[11px] font-normal">
               If enabled, incidents will trigger immediately when condition is met.
             </span>
           </div>
@@ -353,7 +361,7 @@ export function AlertRuleForm({ projects, channels }: AlertRuleFormProps) {
             aria-label="Toggle rule enabled"
           >
             <span
-              className={`pointer-events-none inline-block size-4 transform rounded-full bg-card shadow ring-0 transition duration-200 ease-in-out ${
+              className={`bg-card pointer-events-none inline-block size-4 transform rounded-full shadow ring-0 transition duration-200 ease-in-out ${
                 isEnabled ? "translate-x-4" : "translate-x-0"
               }`}
             />
@@ -366,7 +374,7 @@ export function AlertRuleForm({ projects, channels }: AlertRuleFormProps) {
           <Button
             type="button"
             variant="outline"
-            className="h-8 rounded-md border-border text-xs font-semibold text-foreground hover:bg-accent"
+            className="border-border text-foreground hover:bg-accent h-8 rounded-md text-xs font-semibold"
           >
             Cancel
           </Button>

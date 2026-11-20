@@ -52,8 +52,8 @@ export function UptimeBar({
   };
 
   return (
-    <div className={cn("space-y-2 rounded-md border border-border bg-card p-4", className)}>
-      <div className="flex items-center justify-between text-xs font-semibold text-foreground">
+    <div className={cn("border-border bg-card space-y-2 rounded-md border p-4", className)}>
+      <div className="text-foreground flex items-center justify-between text-xs font-semibold">
         <span>Uptime (last {displaySegments.length} days)</span>
         <span className="font-bold text-[#16a34a]">{uptimePercentage.toFixed(2)}%</span>
       </div>
@@ -68,10 +68,10 @@ export function UptimeBar({
             </TooltipTrigger>
             <TooltipContent
               side="top"
-              className="rounded-md border border-border bg-card p-2 text-xs font-medium text-foreground shadow-none"
+              className="border-border bg-card text-foreground rounded-md border p-2 text-xs font-medium shadow-none"
             >
-              <div className="font-bold text-foreground">{seg.date}</div>
-              <div className="text-[11px] font-normal text-foreground capitalize">
+              <div className="text-foreground font-bold">{seg.date}</div>
+              <div className="text-foreground text-[11px] font-normal capitalize">
                 Status: {seg.status} ({seg.uptime}%)
               </div>
             </TooltipContent>
@@ -79,7 +79,7 @@ export function UptimeBar({
         ))}
       </div>
 
-      <div className="flex items-center justify-between text-[11px] font-medium text-foreground">
+      <div className="text-foreground flex items-center justify-between text-[11px] font-medium">
         <span>{displaySegments.length} days ago</span>
         <span className="font-bold">Overall {uptimePercentage.toFixed(1)}%</span>
         <span>Today</span>

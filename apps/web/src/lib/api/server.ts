@@ -8,7 +8,10 @@ export class NotFoundError extends Error {}
 
 // apiGet calls the Go API from a Server Component, forwarding the user's session cookie.
 // A missing or expired session sends the user to /login.
-export async function apiGet<T>(path: string, query?: Record<string, string | undefined>): Promise<T> {
+export async function apiGet<T>(
+  path: string,
+  query?: Record<string, string | undefined>,
+): Promise<T> {
   const url = new URL(`/api/v1${path}`, API_URL);
   for (const [k, v] of Object.entries(query ?? {})) {
     if (v && v !== "all") url.searchParams.set(k, v);

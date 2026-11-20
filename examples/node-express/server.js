@@ -2,7 +2,9 @@ import express from "express";
 import pg from "pg";
 import { captureException, log, setUser, withLLMSpan } from "@dp24x7/sdk/node";
 
-const db = new pg.Pool({ connectionString: process.env.DATABASE_URL ?? "postgres://dp:dp_dev_password@localhost:5432/dp" });
+const db = new pg.Pool({
+  connectionString: process.env.DATABASE_URL ?? "postgres://dp:dp_dev_password@localhost:5432/dp",
+});
 const app = express();
 
 app.get("/", (_req, res) => res.json({ ok: true }));

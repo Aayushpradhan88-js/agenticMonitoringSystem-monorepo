@@ -42,7 +42,7 @@ export function ThemeToggleIcon({ className }: { className?: string }) {
       aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
       title={dark ? "Light mode" : "Dark mode"}
       className={cn(
-        "flex size-8 items-center justify-center rounded-md border border-border text-foreground transition-colors hover:bg-accent",
+        "border-border text-foreground hover:bg-accent flex size-8 items-center justify-center rounded-md border transition-colors",
         className,
       )}
     >
@@ -60,7 +60,7 @@ export function ThemeToggleRow({ className }: { className?: string }) {
       onClick={toggleTheme}
       aria-pressed={dark}
       className={cn(
-        "flex w-full items-center justify-between rounded-md border border-border bg-muted px-2.5 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-accent",
+        "border-border bg-muted text-foreground hover:bg-accent flex w-full items-center justify-between rounded-md border px-2.5 py-2 text-xs font-semibold transition-colors",
         className,
       )}
     >
@@ -76,7 +76,7 @@ export function ThemeToggleRow({ className }: { className?: string }) {
       >
         <span
           className={cn(
-            "absolute top-0.5 size-3 rounded-full bg-card transition-all",
+            "bg-card absolute top-0.5 size-3 rounded-full transition-all",
             dark ? "left-3.5" : "left-0.5",
           )}
         />

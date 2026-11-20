@@ -8,7 +8,10 @@ export default async function LLMPage({
   searchParams: Promise<{ project?: string; range?: string }>;
 }) {
   const resolved = await searchParams;
-  const usage = await getLLMUsage({ projectId: resolved?.project || "all", timeRange: resolved?.range || "24h" });
+  const usage = await getLLMUsage({
+    projectId: resolved?.project || "all",
+    timeRange: resolved?.range || "24h",
+  });
 
   return <LLMClient usage={usage} />;
 }

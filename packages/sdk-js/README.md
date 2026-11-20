@@ -3,21 +3,21 @@
 A thin wrapper around OpenTelemetry (JS SDK 3.x) that sends traces, logs and errors to DP 24x7.
 It has two entry points:
 
-| Import | Runtime | What it captures |
-|---|---|---|
-| `@dp24x7/sdk/browser` | Browsers (React, Next.js client) | page load, `fetch()` calls, uncaught errors, unhandled rejections |
-| `@dp24x7/sdk/node` | Node.js 18+, Bun | HTTP server/client, Express/Fastify/Koa/Nest, pg/mysql/redis/mongo (Node auto-instrumentation), uncaught errors, logs |
+| Import                | Runtime                          | What it captures                                                                                                      |
+| --------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `@dp24x7/sdk/browser` | Browsers (React, Next.js client) | page load, `fetch()` calls, uncaught errors, unhandled rejections                                                     |
+| `@dp24x7/sdk/node`    | Node.js 18+, Bun                 | HTTP server/client, Express/Fastify/Koa/Nest, pg/mysql/redis/mongo (Node auto-instrumentation), uncaught errors, logs |
 
 Every option falls back to an environment variable:
 
-| Option | Env | Default |
-|---|---|---|
-| `apiKey` | `DP_API_KEY` | none. Without a key the SDK does nothing, and your app still runs |
-| `endpoint` | `DP_ENDPOINT` | `http://localhost:8080` |
-| `service` | `DP_SERVICE`, `OTEL_SERVICE_NAME` | `node-app` / `browser-app` |
-| `environment` | `DP_ENVIRONMENT` | `production` |
-| `release` | `DP_RELEASE` | unset. Set it to your git SHA or version |
-| `sampleRate` | `DP_SAMPLE_RATE` | `1` (keep every trace) |
+| Option        | Env                               | Default                                                           |
+| ------------- | --------------------------------- | ----------------------------------------------------------------- |
+| `apiKey`      | `DP_API_KEY`                      | none. Without a key the SDK does nothing, and your app still runs |
+| `endpoint`    | `DP_ENDPOINT`                     | `http://localhost:8080`                                           |
+| `service`     | `DP_SERVICE`, `OTEL_SERVICE_NAME` | `node-app` / `browser-app`                                        |
+| `environment` | `DP_ENVIRONMENT`                  | `production`                                                      |
+| `release`     | `DP_RELEASE`                      | unset. Set it to your git SHA or version                          |
+| `sampleRate`  | `DP_SAMPLE_RATE`                  | `1` (keep every trace)                                            |
 
 Create the API key in the dashboard under **Settings → API keys**.
 
@@ -67,7 +67,9 @@ init({
   // Add the traceparent header to calls to your own API so browser and server spans join one trace:
   propagateTraceHeaderCorsUrls: [/^https:\/\/api\.example\.com/],
 });
-export default function DPInit() { return null; }
+export default function DPInit() {
+  return null;
+}
 ```
 
 Browser API keys are visible to users. Give each frontend its own key, scoped to one project, and revoke it if it is abused.

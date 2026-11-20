@@ -1,14 +1,20 @@
 import { afterEach, beforeAll, expect, test } from "bun:test";
 import { context, SpanStatusCode, trace } from "@opentelemetry/api";
 import { AsyncLocalStorageContextManager } from "@opentelemetry/context-async-hooks";
-import { InMemorySpanExporter, SimpleSpanProcessor, TracerProvider } from "@opentelemetry/sdk-trace";
+import {
+  InMemorySpanExporter,
+  SimpleSpanProcessor,
+  TracerProvider,
+} from "@opentelemetry/sdk-trace";
 import { captureException, resolveConfig, setUser, withLLMSpan } from "./core";
 
 const exporter = new InMemorySpanExporter();
 
 beforeAll(() => {
   context.setGlobalContextManager(new AsyncLocalStorageContextManager().enable());
-  trace.setGlobalTracerProvider(new TracerProvider({ spanProcessors: [new SimpleSpanProcessor({ exporter })] }));
+  trace.setGlobalTracerProvider(
+    new TracerProvider({ spanProcessors: [new SimpleSpanProcessor({ exporter })] }),
+  );
 });
 afterEach(() => exporter.reset());
 
@@ -20,8 +26,16 @@ test("resolveConfig disables the SDK without an API key", () => {
 });
 
 test("resolveConfig applies defaults and trims the endpoint", () => {
-  const cfg = resolveConfig({ apiKey: "dp_live_x", endpoint: "https://m.example.com/", sampleRate: 4 }, "svc");
-  expect(cfg).toMatchObject({ endpoint: "https://m.example.com", service: "svc", environment: "production", sampleRate: 1 });
+  const cfg = resolveConfig(
+    { apiKey: "dp_live_x", endpoint: "https://m.example.com/", sampleRate: 4 },
+    "svc",
+  );
+  expect(cfg).toMatchObject({
+    endpoint: "https://m.example.com",
+    service: "svc",
+    environment: "production",
+    sampleRate: 1,
+  });
 });
 
 test("captureException without an active span creates an error span with an exception event", () => {
@@ -64,6 +78,8 @@ test("withLLMSpan records GenAI attributes and usage", async () => {
 });
 
 test("withLLMSpan marks failures and rethrows", async () => {
-  await expect(withLLMSpan("m", async () => Promise.reject(new Error("timeout")))).rejects.toThrow("timeout");
+  await expect(withLLMSpan("m", async () => Promise.reject(new Error("timeout")))).rejects.toThrow(
+    "timeout",
+  );
   expect(exporter.getFinishedSpans()[0]?.status.code).toBe(SpanStatusCode.ERROR);
 });

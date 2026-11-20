@@ -10,10 +10,23 @@
 //
 // Bun does not support Node's module patching for every library, so on Bun wrap your
 // fetch handler with instrumentHandler() to get request spans and error capture.
-import { context, propagation, SpanKind, SpanStatusCode, trace, logs, ROOT_CONTEXT, type Attributes } from "@opentelemetry/api";
+import {
+  context,
+  propagation,
+  SpanKind,
+  SpanStatusCode,
+  trace,
+  logs,
+  ROOT_CONTEXT,
+  type Attributes,
+} from "@opentelemetry/api";
 import { getNodeAutoInstrumentations } from "@opentelemetry/auto-instrumentations-node";
 import { AsyncLocalStorageContextManager } from "@opentelemetry/context-async-hooks";
-import { CompositePropagator, W3CBaggagePropagator, W3CTraceContextPropagator } from "@opentelemetry/core";
+import {
+  CompositePropagator,
+  W3CBaggagePropagator,
+  W3CTraceContextPropagator,
+} from "@opentelemetry/core";
 import { OTLPLogExporter } from "@opentelemetry/exporter-logs-otlp-http";
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
 import { registerInstrumentations } from "@opentelemetry/instrumentation";
@@ -27,9 +40,25 @@ import {
   type Span,
   type SpanProcessor,
 } from "@opentelemetry/sdk-trace";
-import { buildResource, captureException, exporterOptions, resolveConfig, SDK_NAME, SDK_VERSION, type DPConfig } from "./core.js";
+import {
+  buildResource,
+  captureException,
+  exporterOptions,
+  resolveConfig,
+  SDK_NAME,
+  SDK_VERSION,
+  type DPConfig,
+} from "./core.js";
 
-export { captureException, log, setUser, startLLMSpan, withLLMSpan, type DPConfig, type LLMSpan } from "./core.js";
+export {
+  captureException,
+  log,
+  setUser,
+  startLLMSpan,
+  withLLMSpan,
+  type DPConfig,
+  type LLMSpan,
+} from "./core.js";
 
 export interface NodeConfig extends DPConfig {
   /** Patch http, express, fastify, pg, mysql, redis, ... automatically. Default true (Node only). */
@@ -46,7 +75,10 @@ export function init(config: NodeConfig = {}): void {
   if (!cfg) return;
 
   const runtime = isBun
-    ? { "process.runtime.name": "bun", "process.runtime.version": (globalThis as any).Bun.version as string }
+    ? {
+        "process.runtime.name": "bun",
+        "process.runtime.version": (globalThis as any).Bun.version as string,
+      }
     : { "process.runtime.name": "nodejs", "process.runtime.version": process.versions.node };
   const resource = buildResource(cfg, runtime);
 
@@ -60,11 +92,15 @@ export function init(config: NodeConfig = {}): void {
   });
   loggerProvider = new LoggerProvider({
     resource,
-    processors: [new BatchLogRecordProcessor({ exporter: new OTLPLogExporter(exporterOptions(cfg, "logs")) })],
+    processors: [
+      new BatchLogRecordProcessor({ exporter: new OTLPLogExporter(exporterOptions(cfg, "logs")) }),
+    ],
   });
   context.setGlobalContextManager(new AsyncLocalStorageContextManager().enable());
   propagation.setGlobalPropagator(
-    new CompositePropagator({ propagators: [new W3CTraceContextPropagator(), new W3CBaggagePropagator()] }),
+    new CompositePropagator({
+      propagators: [new W3CTraceContextPropagator(), new W3CBaggagePropagator()],
+    }),
   );
   trace.setGlobalTracerProvider(tracerProvider);
   logs.setGlobalLoggerProvider(loggerProvider);
@@ -104,7 +140,10 @@ export function init(config: NodeConfig = {}): void {
   process.once("SIGINT", onSignal);
   process.once("beforeExit", () => void shutdown());
 
-  if (cfg.debug) console.info(`[dp24x7] ${runtime["process.runtime.name"]} SDK started for ${cfg.service} → ${cfg.endpoint}`);
+  if (cfg.debug)
+    console.info(
+      `[dp24x7] ${runtime["process.runtime.name"]} SDK started for ${cfg.service} → ${cfg.endpoint}`,
+    );
 }
 
 /**
@@ -148,7 +187,15 @@ class RouteToServerSpan implements SpanProcessor {
   }
 }
 
-function isIngest(endpoint: string, req: { hostname?: string | null; host?: string | null; port?: string | number | null; path?: string | null }) {
+function isIngest(
+  endpoint: string,
+  req: {
+    hostname?: string | null;
+    host?: string | null;
+    port?: string | number | null;
+    path?: string | null;
+  },
+) {
   try {
     const u = new URL(endpoint);
     return (req.hostname ?? req.host) === u.hostname && (req.path ?? "").startsWith("/otlp/");
@@ -160,7 +207,9 @@ function isIngest(endpoint: string, req: { hostname?: string | null; host?: stri
 /** Exports everything buffered, waiting at most `timeoutMs`. */
 export async function flush(timeoutMs = 5000): Promise<void> {
   const work = Promise.all([tracerProvider?.forceFlush(), loggerProvider?.forceFlush()]);
-  await Promise.race([work, new Promise((r) => setTimeout(r, timeoutMs).unref?.())]).catch(() => {});
+  await Promise.race([work, new Promise((r) => setTimeout(r, timeoutMs).unref?.())]).catch(
+    () => {},
+  );
 }
 
 let shuttingDown: Promise<void> | undefined;
@@ -179,7 +228,10 @@ type FetchHandler = (req: Request, ...rest: any[]) => Response | Promise<Respons
  * server span and records thrown errors. `route` maps a request to its route
  * template (e.g. "/users/:id") so the Performance page groups requests correctly.
  */
-export function instrumentHandler<H extends FetchHandler>(handler: H, opts: { route?: (req: Request) => string | undefined } = {}): H {
+export function instrumentHandler<H extends FetchHandler>(
+  handler: H,
+  opts: { route?: (req: Request) => string | undefined } = {},
+): H {
   const tracer = trace.getTracer(SDK_NAME, SDK_VERSION);
   return (async (req: Request, ...rest: any[]) => {
     const url = new URL(req.url);
@@ -192,7 +244,11 @@ export function instrumentHandler<H extends FetchHandler>(handler: H, opts: { ro
       "user_agent.original": req.headers.get("user-agent") ?? "",
       ...(route ? { "http.route": route } : {}),
     };
-    const span = tracer.startSpan(`${req.method} ${route ?? url.pathname}`, { kind: SpanKind.SERVER, attributes }, parent);
+    const span = tracer.startSpan(
+      `${req.method} ${route ?? url.pathname}`,
+      { kind: SpanKind.SERVER, attributes },
+      parent,
+    );
     return context.with(trace.setSpan(parent, span), async () => {
       try {
         const res = await handler(req, ...rest);

@@ -39,26 +39,26 @@ erDiagram
 
 ## Tables
 
-| Migration | Table | Purpose | Key points |
-|---|---|---|---|
-| 00002 | `organizations` | Tenant | Slug unique among non-deleted orgs. `plan` matches the frontend `OrgPlan` |
-| | `users` | Global user account | Email is `citext`: `A@x.com` = `a@x.com`. Password is an argon2id hash |
-| | `organization_members` | User ↔ org with **role** | PK `(organization_id, user_id)`. Roles: owner / admin / member / viewer |
-| | `organization_invitations` | Invite teammates by email | Only a SHA-256 of the token is stored. One pending invite per email per org |
-| | `sessions` | Login sessions (httpOnly cookie) | Token stored hashed; `organization_id` = currently active org |
-| | `password_reset_tokens` | Forgot-password flow | Hashed token, single-use (`used_at`), expiring |
-| 00003 | `projects` | One monitored product | Unique slug per org. `last_event_at` is updated by ingest |
-| | `api_keys` | SDK / DSN keys per project | Hashed. `key_prefix` is shown in the UI; the full key is shown only once, at creation |
-| 00004 | `monitors` | Uptime checks | Types: http / keyword / ssl / heartbeat. Current state (`status`, `last_checked_at`…) written by the worker |
-| 00005 | `notification_channels` | Where alerts go | email / slack / webhook. Settings in `config` JSONB |
-| | `alert_rules` | When to alert | `project_id` / `monitor_id` NULL = applies to all. Cooldown and duration in seconds |
-| | `alert_rule_channels` | Rule → channels (many-to-many) | |
-| | `incidents` | An outage or problem | **At most one unresolved incident per monitor** (partial unique index) |
-| | `incident_events` | Incident timeline | `actor_type` user / agent / system |
-| | `alert_logs` | Every notification attempt | Keeps `channel_type` so logs stay readable after deletes |
-| 00006 | `error_groups` | One row per error fingerprint | Unique `(project_id, fingerprint)`. `last_event` keeps the latest stack trace after raw events expire |
-| | `ai_insights` | Ollama output (incident summaries, route tips) | Token counts and latency recorded |
-| | `audit_logs` | Who did what | Append-only, no FKs on actor/target so history survives deletes |
+| Migration | Table                      | Purpose                                        | Key points                                                                                                  |
+| --------- | -------------------------- | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| 00002     | `organizations`            | Tenant                                         | Slug unique among non-deleted orgs. `plan` matches the frontend `OrgPlan`                                   |
+|           | `users`                    | Global user account                            | Email is `citext`: `A@x.com` = `a@x.com`. Password is an argon2id hash                                      |
+|           | `organization_members`     | User ↔ org with **role**                       | PK `(organization_id, user_id)`. Roles: owner / admin / member / viewer                                     |
+|           | `organization_invitations` | Invite teammates by email                      | Only a SHA-256 of the token is stored. One pending invite per email per org                                 |
+|           | `sessions`                 | Login sessions (httpOnly cookie)               | Token stored hashed; `organization_id` = currently active org                                               |
+|           | `password_reset_tokens`    | Forgot-password flow                           | Hashed token, single-use (`used_at`), expiring                                                              |
+| 00003     | `projects`                 | One monitored product                          | Unique slug per org. `last_event_at` is updated by ingest                                                   |
+|           | `api_keys`                 | SDK / DSN keys per project                     | Hashed. `key_prefix` is shown in the UI; the full key is shown only once, at creation                       |
+| 00004     | `monitors`                 | Uptime checks                                  | Types: http / keyword / ssl / heartbeat. Current state (`status`, `last_checked_at`…) written by the worker |
+| 00005     | `notification_channels`    | Where alerts go                                | email / slack / webhook. Settings in `config` JSONB                                                         |
+|           | `alert_rules`              | When to alert                                  | `project_id` / `monitor_id` NULL = applies to all. Cooldown and duration in seconds                         |
+|           | `alert_rule_channels`      | Rule → channels (many-to-many)                 |                                                                                                             |
+|           | `incidents`                | An outage or problem                           | **At most one unresolved incident per monitor** (partial unique index)                                      |
+|           | `incident_events`          | Incident timeline                              | `actor_type` user / agent / system                                                                          |
+|           | `alert_logs`               | Every notification attempt                     | Keeps `channel_type` so logs stay readable after deletes                                                    |
+| 00006     | `error_groups`             | One row per error fingerprint                  | Unique `(project_id, fingerprint)`. `last_event` keeps the latest stack trace after raw events expire       |
+|           | `ai_insights`              | Ollama output (incident summaries, route tips) | Token counts and latency recorded                                                                           |
+|           | `audit_logs`               | Who did what                                   | Append-only, no FKs on actor/target so history survives deletes                                             |
 
 ## Design rules applied
 
@@ -80,22 +80,22 @@ erDiagram
 
 ## Mapping to the frontend types (`apps/web/src/types`)
 
-| Frontend field | Database | Note |
-|---|---|---|
-| `Project.apiKey` | `api_keys.key_prefix` | Full keys are never readable after creation |
-| `Project.status`, `monitorsCount`, `openIncidentsCount` | computed in the API | From monitors and incidents |
-| `Monitor.intervalMinutes`, `timeoutSeconds` | `interval_seconds`, `timeout_ms` | API converts units |
-| `Monitor.status = "paused"` | `monitors.is_paused` | `status` column holds the last check result |
-| `Monitor.uptime24h/7d/30d`, `avgResponseTime` | `check_results` rollups (pass 2) | |
-| `Monitor.sslExpiryDays` | `monitors.ssl_expires_at` | API computes days |
-| `Monitor.alertRuleId` | `alert_rules.monitor_id` | A rule can target one monitor or all |
-| `Incident.status` | `open` / `acknowledged` / `resolved` | DB adds `acknowledged`; the UI can treat it as open |
-| `Incident.duration` | computed | `resolved_at - started_at` |
-| `ErrorGroup.occurrences`, `usersAffected` | `event_count`, `user_count` | |
-| `ErrorGroup.stackTrace`, `request` | `error_groups.last_event` | |
-| `AlertRule.durationMinutes`, `cooldownMinutes` | `duration_seconds`, `cooldown_seconds` | |
-| `Channel.type = "telegram"` | not supported | Replace with `slack` / `webhook` in the UI |
-| `Channel.destination`, `status` | `config`, `verified_at` | |
+| Frontend field                                          | Database                               | Note                                                |
+| ------------------------------------------------------- | -------------------------------------- | --------------------------------------------------- |
+| `Project.apiKey`                                        | `api_keys.key_prefix`                  | Full keys are never readable after creation         |
+| `Project.status`, `monitorsCount`, `openIncidentsCount` | computed in the API                    | From monitors and incidents                         |
+| `Monitor.intervalMinutes`, `timeoutSeconds`             | `interval_seconds`, `timeout_ms`       | API converts units                                  |
+| `Monitor.status = "paused"`                             | `monitors.is_paused`                   | `status` column holds the last check result         |
+| `Monitor.uptime24h/7d/30d`, `avgResponseTime`           | `check_results` rollups (pass 2)       |                                                     |
+| `Monitor.sslExpiryDays`                                 | `monitors.ssl_expires_at`              | API computes days                                   |
+| `Monitor.alertRuleId`                                   | `alert_rules.monitor_id`               | A rule can target one monitor or all                |
+| `Incident.status`                                       | `open` / `acknowledged` / `resolved`   | DB adds `acknowledged`; the UI can treat it as open |
+| `Incident.duration`                                     | computed                               | `resolved_at - started_at`                          |
+| `ErrorGroup.occurrences`, `usersAffected`               | `event_count`, `user_count`            |                                                     |
+| `ErrorGroup.stackTrace`, `request`                      | `error_groups.last_event`              |                                                     |
+| `AlertRule.durationMinutes`, `cooldownMinutes`          | `duration_seconds`, `cooldown_seconds` |                                                     |
+| `Channel.type = "telegram"`                             | not supported                          | Replace with `slack` / `webhook` in the UI          |
+| `Channel.destination`, `status`                         | `config`, `verified_at`                |                                                     |
 
 ## Open decision
 
