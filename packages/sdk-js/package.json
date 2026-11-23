@@ -1,9 +1,11 @@
 {
-  "name": "@dp24x7/sdk",
+  "name": "dp24x7-agent-sdk",
   "version": "0.1.0",
   "description": "DP 24x7 monitoring SDK: thin OpenTelemetry wrapper for browsers, Node and Bun",
   "type": "module",
-  "private": true,
+  "publishConfig": {
+    "access": "public"
+  },
   "exports": {
     "./browser": {
       "types": "./dist/browser.d.ts",

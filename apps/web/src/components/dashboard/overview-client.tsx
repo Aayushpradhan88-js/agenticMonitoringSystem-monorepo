@@ -96,16 +96,22 @@ export function DashboardOverviewClient({
         <div className="mt-3.5 space-y-1.5">
           <div className="border-border bg-muted flex h-5 w-full items-center gap-[2px] rounded-sm border p-[2px]">
             {Array.from({ length: 48 }).map((_, i) => {
-              // Deterministic strip representation: index 42 slow, index 47 down if hasOutage
-              const isDown = hasOutage && (i === 46 || i === 47);
-              const isSlow = i === 38 || i === 39;
+              const isRecent = i >= 46;
+              const isDown = hasOutage && isRecent;
+              const isSlow = !isDown && stats.slowMonitors > 0 && isRecent;
               return (
                 <div
                   key={i}
                   className={`h-full flex-1 rounded-[1px] transition-opacity hover:opacity-80 ${
                     isDown ? "bg-[#dc2626]" : isSlow ? "bg-[#d97706]" : "bg-[#16a34a]"
                   }`}
-                  title={`Interval ${i}: ${isDown ? "Outage" : isSlow ? "Slow" : "Operational"}`}
+                  title={
+                    isDown
+                      ? `${stats.downMonitors} monitor(s) currently down`
+                      : isSlow
+                        ? `${stats.slowMonitors} monitor(s) currently slow`
+                        : "Operational"
+                  }
                 />
               );
             })}

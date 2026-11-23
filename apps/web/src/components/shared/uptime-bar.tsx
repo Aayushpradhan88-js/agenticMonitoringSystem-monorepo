@@ -24,17 +24,19 @@ export function UptimeBar({
   uptimePercentage = 99.8,
   className,
 }: UptimeBarProps) {
-  // If no custom segments provided, generate default 30 segments
+  // If no custom segments provided, generate default segments ending today
   const displaySegments =
     segments ||
     Array.from({ length: count }, (_, i) => {
-      const isDown = i === 24;
-      const isSlow = i === 12;
+      const d = new Date();
+      d.setDate(d.getDate() - (count - 1 - i));
+      const dateStr = d.toISOString().split("T")[0];
+      const isHealthy = uptimePercentage >= 99.0;
       return {
         day: i + 1,
-        date: `2026-09-${String(i + 1).padStart(2, "0")}`,
-        status: isDown ? "down" : isSlow ? "slow" : "up",
-        uptime: isDown ? 0 : isSlow ? 97.4 : 100.0,
+        date: dateStr,
+        status: isHealthy ? "up" : uptimePercentage >= 95 ? "slow" : "down",
+        uptime: uptimePercentage,
       } as UptimeSegment;
     });
 

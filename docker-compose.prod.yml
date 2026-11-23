@@ -13,15 +13,15 @@ x-logging: &logging
 x-core-env: &core-env
   APP_ENV: production
   LOG_LEVEL: ${LOG_LEVEL:-info}
-  DATABASE_URL: postgres://${POSTGRES_USER:-dp}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-dp}?sslmode=disable
+  DATABASE_URL: postgres://tsdbadmin:xkk3wiagdnoxkety@f7zxoi17k9.i0s0szgx3n.tsdb.cloud.timescale.com:39807/tsdb?sslmode=require
   DB_MAX_CONNS: ${DB_MAX_CONNS:-20}
-  SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET (32+ chars)}
-  CORS_ORIGINS: https://${DOMAIN:?set DOMAIN}
-  SMTP_HOST: ${SMTP_HOST:?set SMTP_HOST}
-  SMTP_PORT: ${SMTP_PORT:-587}
-  SMTP_USERNAME: ${SMTP_USERNAME:-}
-  SMTP_PASSWORD: ${SMTP_PASSWORD:-}
-  SMTP_FROM: ${SMTP_FROM:?set SMTP_FROM}
+  SESSION_SECRET: d4f8a3c9e2b1076f8a9e4d5c1b3a2e7f8d9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c
+  CORS_ORIGINS: https://agentic-monitoring-system-monorepo.vercel.app
+  SMTP_HOST: smtp.gmail.com
+  SMTP_PORT: 587
+  SMTP_USERNAME: aayushpradhan789@gmail.com
+  SMTP_PASSWORD: mjcx sveb mvhg ooea
+  SMTP_FROM: "Agentic Monitoring System DP 24x7 <alerts@dp24x7.local>"
   # Links in emails and heartbeat URLs shown in the dashboard.
   APP_URL: https://${DOMAIN}
   PUBLIC_API_URL: https://${DOMAIN}
